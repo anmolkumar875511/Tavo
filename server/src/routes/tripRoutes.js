@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as tripController from '../controllers/tripController.js';
+import itineraryRoutes from './itineraryRoutes.js';
 import { auth } from '../middlewares/auth.js';
 import { requireRole } from '../middlewares/requireRole.js';
 import { validate } from '../middlewares/validate.js';
@@ -20,5 +21,7 @@ router.post('/join', validate(joinTripSchema), tripController.join);
 router.get('/:id', requireRole(ROLES.VIEWER), tripController.getOne);
 router.patch('/:id', requireRole(ROLES.OWNER), validate(updateTripSchema), tripController.update);
 router.delete('/:id', requireRole(ROLES.OWNER), tripController.remove);
+
+router.use('/:id', itineraryRoutes);
 
 export default router;
