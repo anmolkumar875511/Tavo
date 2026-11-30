@@ -18,6 +18,7 @@ const expenseSchema = new mongoose.Schema(
     paidBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     splitAmong: { type: [splitSchema], default: [] },
     date: { type: Date, required: true },
+    version: { type: Number, default: 1 },
   },
   { timestamps: true },
 );
