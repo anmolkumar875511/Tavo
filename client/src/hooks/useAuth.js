@@ -1,17 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { loginRequest, meRequest, registerRequest } from '../api/auth.api.js';
 import { useAuthStore } from '../store/authStore.js';
 
 const useSessionMutation = (request) => {
   const navigate = useNavigate();
+  const destination = useLocation().state?.from?.pathname ?? '/';
   const setSession = useAuthStore((s) => s.setSession);
 
   return useMutation({
     mutationFn: request,
     onSuccess: (session) => {
       setSession(session);
-      navigate('/', { replace: true });
+      navigate(destination, { replace: true });
     },
   });
 };
