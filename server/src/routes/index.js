@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import authRoutes from './authRoutes.js';
 import activityRoutes from './activityRoutes.js';
+import expenseRoutes from './expenseRoutes.js';
 import destinationRoutes from './destinationRoutes.js';
 import placesRoutes from './placesRoutes.js';
 import tripRoutes from './tripRoutes.js';
@@ -12,6 +13,7 @@ router.use('/auth', authRoutes);
 router.use('/trips', tripRoutes);
 router.use('/destinations', destinationRoutes);
 router.use('/activities', activityRoutes);
+router.use('/expenses', expenseRoutes);
 router.use('/places', placesRoutes);
 
 export default router;
