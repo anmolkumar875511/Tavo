@@ -13,6 +13,8 @@ export const tripKeys = {
   all: ['trips'],
   one: (id) => ['trips', id],
   itinerary: (id) => ['trips', id, 'itinerary'],
+  expenses: (id) => ['trips', id, 'expenses'],
+  summary: (id) => ['trips', id, 'summary'],
 };
 
 export const useTrips = () => useQuery({ queryKey: tripKeys.all, queryFn: fetchTrips });
@@ -40,6 +42,7 @@ export const useUpdateTrip = () => {
     onSuccess: (trip) => {
       queryClient.setQueryData(tripKeys.one(trip.id), trip);
       queryClient.invalidateQueries({ queryKey: tripKeys.all, exact: true });
+      queryClient.invalidateQueries({ queryKey: tripKeys.summary(trip.id) });
     },
   });
 };
