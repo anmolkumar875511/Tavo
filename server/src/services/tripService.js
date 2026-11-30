@@ -9,7 +9,8 @@ import { generateInviteCode } from '../utils/inviteCode.js';
 
 const MEMBER_FIELDS = 'name email';
 
-const populateMembers = (query) => query.populate('members.userId', MEMBER_FIELDS);
+const populateMembers = (query) =>
+  query.populate('members.userId', MEMBER_FIELDS).populate('lastEditedBy', 'name');
 
 const assertDates = (startDate, endDate) => {
   if (endDate < startDate) {
@@ -63,7 +64,6 @@ export const getTripForMember = async (tripId, userId) => {
 export const updateTrip = async (trip, changes) => {
   assertDates(changes.startDate ?? trip.startDate, changes.endDate ?? trip.endDate);
   Object.assign(trip, changes);
-  trip.version += 1;
   await trip.save();
   return trip;
 };
@@ -80,10 +80,9 @@ export const deleteTrip = async (trip) => {
 export const joinTrip = async (userId, inviteCode) => {
   const trip = await populateMembers(Trip.findOne({ inviteCode }));
   if (!trip) throw new AppError('No trip matches this invite code', 404);
-  if (roleOf(trip, userId)) return trip;
+  if (roleOf(trip, userId)) return { trip, joined: false };
 
   trip.members.push({ userId, role: ROLES.EDITOR });
-  trip.version += 1;
   await trip.save();
-  return getTripById(trip.id);
+  return { trip: await getTripById(trip.id), joined: true };
 };
