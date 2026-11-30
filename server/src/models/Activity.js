@@ -16,6 +16,7 @@ const activitySchema = new mongoose.Schema(
     cost: { type: Number, min: 0, default: 0 },
     notes: { type: String, trim: true, maxlength: 500, default: '' },
     order: { type: Number, default: 0 },
+    version: { type: Number, default: 1 },
   },
   { timestamps: true },
 );
