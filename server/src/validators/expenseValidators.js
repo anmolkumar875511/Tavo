@@ -21,5 +21,10 @@ export const createExpenseSchema = z.object({
 });
 
 export const updateExpenseSchema = z
-  .object(Object.fromEntries(Object.entries(fields).map(([key, schema]) => [key, schema.optional()])))
-  .refine((data) => Object.keys(data).length > 0, { message: 'Nothing to update' });
+  .object({
+    ...Object.fromEntries(Object.entries(fields).map(([key, schema]) => [key, schema.optional()])),
+    version: z.coerce.number().int().min(1).optional(),
+  })
+  .refine((data) => Object.keys(data).some((key) => key !== 'version'), {
+    message: 'Nothing to update',
+  });
