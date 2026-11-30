@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ItineraryPanel } from '../components/itinerary/ItineraryPanel.jsx';
 import { DeleteTripModal } from '../components/trips/DeleteTripModal.jsx';
 import { InviteCard } from '../components/trips/InviteCard.jsx';
 import { MemberList } from '../components/trips/MemberList.jsx';
@@ -8,10 +9,24 @@ import { Badge } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
+import { Tabs } from '../components/ui/Tabs.jsx';
+import { useItinerary } from '../hooks/useItinerary.js';
 import { useDeleteTrip, useTrip, useUpdateTrip } from '../hooks/useTrip.js';
+import { useUiStore } from '../store/uiStore.js';
 import { ROLE_LABELS, ROLE_TONES } from '../utils/constants.js';
 import { getErrorMessage } from '../utils/errors.js';
 import { formatCurrency, formatDateRange, tripDays } from '../utils/format.js';
+
+const TripMap = lazy(() => import('../components/map/TripMap.jsx'));
+
+const TABS = [
+  { id: 'plan', label: 'Plan' },
+  { id: 'travelers', label: 'Travelers' },
+];
+
+function Skeleton({ className = 'h-40' }) {
+  return <div className={`animate-pulse rounded-card bg-sunken ${className}`} />;
+}
 
 function NotFound({ message }) {
   return (
@@ -25,17 +40,63 @@ function NotFound({ message }) {
   );
 }
 
+function PlanTab({ trip, canEdit }) {
+  const { data, isLoading, error } = useItinerary(trip.id);
+  const selectedId = useUiStore((s) => s.selectedDestinationId);
+  const select = useUiStore((s) => s.selectDestination);
+
+  if (isLoading) return <Skeleton className="mt-6 h-72" />;
+  if (error) {
+    return (
+      <p role="alert" className="mt-6 text-sm text-danger">
+        {getErrorMessage(error)}
+      </p>
+    );
+  }
+
+  const destinations = [...data.destinations].sort((a, b) => a.order - b.order);
+
+  return (
+    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <ItineraryPanel
+        trip={trip}
+        destinations={destinations}
+        activities={data.activities}
+        canEdit={canEdit}
+      />
+      <div className="isolate h-[22rem] overflow-hidden rounded-card border border-line lg:sticky lg:top-6 lg:h-[calc(100vh-13rem)]">
+        <Suspense fallback={<Skeleton className="h-full rounded-none" />}>
+          <TripMap
+            destinations={destinations}
+            activities={data.activities}
+            selectedId={selectedId}
+            onSelect={select}
+          />
+        </Suspense>
+      </div>
+    </div>
+  );
+}
+
 export default function TripWorkspace() {
   const { id } = useParams();
+  const [tab, setTab] = useState('plan');
   const [modal, setModal] = useState(null);
   const { data: trip, isLoading, error } = useTrip(id);
   const update = useUpdateTrip();
   const remove = useDeleteTrip();
+  const select = useUiStore((s) => s.selectDestination);
 
-  if (isLoading) return <div className="h-40 animate-pulse rounded-card bg-sunken" />;
+  useEffect(() => {
+    select(null);
+    return () => select(null);
+  }, [id, select]);
+
+  if (isLoading) return <Skeleton />;
   if (error) return <NotFound message={getErrorMessage(error)} />;
 
   const isOwner = trip.myRole === 'owner';
+  const canEdit = trip.myRole !== 'viewer';
   const days = tripDays(trip.startDate, trip.endDate);
   const close = () => {
     setModal(null);
@@ -72,25 +133,23 @@ export default function TripWorkspace() {
         )}
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Card className="flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center">
-          <p className="font-medium">Your plan starts here</p>
-          <p className="mt-1 max-w-xs text-sm text-muted">
-            Destinations, activities, and the route map will appear in this space.
-          </p>
-        </Card>
-        <div className="space-y-6">
-          {trip.inviteCode && <InviteCard code={trip.inviteCode} />}
-          <MemberList members={trip.members} />
-        </div>
+      <div className="mt-6">
+        <Tabs tabs={TABS} value={tab} onChange={setTab} />
       </div>
+
+      {tab === 'plan' && <PlanTab trip={trip} canEdit={canEdit} />}
+
+      {tab === 'travelers' && (
+        <div className="mt-6 grid max-w-3xl gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
+          <MemberList members={trip.members} />
+          {trip.inviteCode && <InviteCard code={trip.inviteCode} />}
+        </div>
+      )}
 
       <Modal open={modal === 'edit'} onClose={close} title="Edit trip">
         <TripForm
           trip={trip}
-          onSubmit={(changes) =>
-            update.mutate({ id: trip.id, ...changes }, { onSuccess: close })
-          }
+          onSubmit={(changes) => update.mutate({ id: trip.id, ...changes }, { onSuccess: close })}
           loading={update.isPending}
           error={update.error}
           submitLabel="Save changes"
