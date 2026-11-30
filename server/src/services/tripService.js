@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 import { ROLES, ROLE_RANK } from '../config/constants.js';
+import { Activity } from '../models/Activity.js';
+import { Destination } from '../models/Destination.js';
 import { Trip } from '../models/Trip.js';
 import { AppError } from '../utils/AppError.js';
 import { generateInviteCode } from '../utils/inviteCode.js';
@@ -65,7 +67,13 @@ export const updateTrip = async (trip, changes) => {
   return trip;
 };
 
-export const deleteTrip = (trip) => trip.deleteOne();
+export const deleteTrip = async (trip) => {
+  await Promise.all([
+    Destination.deleteMany({ tripId: trip._id }),
+    Activity.deleteMany({ tripId: trip._id }),
+  ]);
+  await trip.deleteOne();
+};
 
 export const joinTrip = async (userId, inviteCode) => {
   const trip = await populateMembers(Trip.findOne({ inviteCode }));
