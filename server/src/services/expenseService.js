@@ -1,6 +1,7 @@
 import { Expense } from '../models/Expense.js';
 import { AppError } from '../utils/AppError.js';
 import { buildSummary } from '../utils/budgetRules.js';
+import { assertFresh } from '../utils/versioning.js';
 import { equalSplit } from '../utils/splitRules.js';
 
 const memberIds = (trip) =>
@@ -25,9 +26,11 @@ export const addExpense = async (trip, userId, data) => {
   });
 };
 
-export const updateExpense = async (expense, trip, changes) => {
+export const updateExpense = async (expense, trip, { version, ...changes }) => {
+  assertFresh(expense.version, version);
   if (changes.paidBy) assertMember(trip, changes.paidBy);
   Object.assign(expense, changes);
+  expense.version += 1;
   if (changes.amount !== undefined) {
     const people = expense.splitAmong.map((s) => String(s.userId));
     expense.splitAmong = equalSplit(expense.amount, people.length ? people : memberIds(trip));
