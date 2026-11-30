@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ExpensesPanel } from '../components/expenses/ExpensesPanel.jsx';
 import { ItineraryPanel } from '../components/itinerary/ItineraryPanel.jsx';
 import { DeleteTripModal } from '../components/trips/DeleteTripModal.jsx';
 import { InviteCard } from '../components/trips/InviteCard.jsx';
@@ -21,7 +22,8 @@ const TripMap = lazy(() => import('../components/map/TripMap.jsx'));
 
 const TABS = [
   { id: 'plan', label: 'Plan' },
-  { id: 'travelers', label: 'Travelers' },
+  { id: 'expenses', label: 'Expenses' },
+  { id: 'members', label: 'Members' },
 ];
 
 function Skeleton({ className = 'h-40' }) {
@@ -139,7 +141,9 @@ export default function TripWorkspace() {
 
       {tab === 'plan' && <PlanTab trip={trip} canEdit={canEdit} />}
 
-      {tab === 'travelers' && (
+      {tab === 'expenses' && <ExpensesPanel trip={trip} canEdit={canEdit} />}
+
+      {tab === 'members' && (
         <div className="mt-6 grid max-w-3xl gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
           <MemberList members={trip.members} />
           {trip.inviteCode && <InviteCard code={trip.inviteCode} />}
