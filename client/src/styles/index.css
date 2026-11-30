@@ -18,3 +18,21 @@
     }
   }
 }
+
+@layer components {
+  .tavo-pin {
+    @apply flex h-8 w-8 items-center justify-center rounded-full border-2 border-accent bg-surface text-sm font-semibold text-accent shadow-soft transition-transform;
+  }
+  .tavo-pin--active {
+    @apply scale-110 bg-accent text-white;
+  }
+  .leaflet-container {
+    @apply font-sans;
+  }
+  .leaflet-popup-content-wrapper {
+    @apply rounded-card;
+  }
+  .leaflet-popup-content {
+    @apply m-3;
+  }
+}
