@@ -1,0 +1,48 @@
+import { z } from 'zod';
+import { ACTIVITY_CATEGORIES } from '../config/constants.js';
+
+const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
+const date = z.coerce.date({ invalid_type_error: 'Pick a valid date' });
+const name = z.string().trim().min(1, 'Enter a name').max(120, 'Use at most 120 characters');
+const nonEmpty = (data) => Object.keys(data).length > 0;
+
+export const reorderSchema = z.object({ ids: z.array(objectId).min(1).max(200) });
+
+export const searchPlacesSchema = z.object({
+  q: z.string().trim().min(3, 'Type at least 3 letters').max(100),
+});
+
+export const createDestinationSchema = z.object({
+  name,
+  lat: z.coerce.number().min(-90).max(90),
+  lng: z.coerce.number().min(-180).max(180),
+  arrivalDate: date.optional(),
+  departureDate: date.optional(),
+});
+
+export const updateDestinationSchema = z
+  .object({ name: name.optional(), arrivalDate: date.optional(), departureDate: date.optional() })
+  .refine(nonEmpty, { message: 'Nothing to update' });
+
+const activityFields = {
+  title: z.string().trim().min(1, 'Enter a title').max(120, 'Use at most 120 characters'),
+  category: z.enum(ACTIVITY_CATEGORIES),
+  start: date,
+  end: date.nullable(),
+  cost: z.coerce.number().min(0, 'Cost cannot be negative').max(1e9),
+  notes: z.string().trim().max(500, 'Use at most 500 characters'),
+};
+
+export const createActivitySchema = z.object({
+  destinationId: objectId,
+  title: activityFields.title,
+  start: activityFields.start,
+  category: activityFields.category.default('sightseeing'),
+  end: activityFields.end.optional(),
+  cost: activityFields.cost.default(0),
+  notes: activityFields.notes.default(''),
+});
+
+export const updateActivitySchema = z
+  .object(Object.fromEntries(Object.entries(activityFields).map(([k, v]) => [k, v.optional()])))
+  .refine(nonEmpty, { message: 'Nothing to update' });
