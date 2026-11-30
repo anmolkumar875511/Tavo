@@ -1,6 +1,7 @@
 import { Activity } from '../models/Activity.js';
 import { Destination } from '../models/Destination.js';
 import { AppError } from '../utils/AppError.js';
+import { assertFresh } from '../utils/versioning.js';
 import { addDays, isSameUtcDay, startOfUtcDay } from '../utils/dates.js';
 import {
   activityErrors,
@@ -54,9 +55,11 @@ export const addDestination = async (trip, data) => {
   });
 };
 
-export const updateDestination = async (destination, trip, changes) => {
+export const updateDestination = async (destination, trip, { version, ...changes }) => {
+  assertFresh(destination.version, version);
   Object.assign(destination, changes);
   assertNoErrors(stayErrors(destination, trip));
+  destination.version += 1;
   return destination.save();
 };
 
@@ -101,7 +104,8 @@ export const addActivity = async (trip, data) => {
   });
 };
 
-export const updateActivity = async (activity, trip, changes) => {
+export const updateActivity = async (activity, trip, { version, ...changes }) => {
+  assertFresh(activity.version, version);
   const merged = {
     start: changes.start ?? activity.start,
     end: changes.end === undefined ? activity.end : changes.end,
@@ -113,6 +117,7 @@ export const updateActivity = async (activity, trip, changes) => {
     activity.order = await nextActivityOrder(trip._id, activity.destinationId, changes.start);
   }
   Object.assign(activity, changes);
+  activity.version += 1;
   return activity.save();
 };
 
