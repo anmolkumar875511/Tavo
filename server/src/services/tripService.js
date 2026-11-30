@@ -1,0 +1,79 @@
+import mongoose from 'mongoose';
+import { ROLES, ROLE_RANK } from '../config/constants.js';
+import { Trip } from '../models/Trip.js';
+import { AppError } from '../utils/AppError.js';
+import { generateInviteCode } from '../utils/inviteCode.js';
+
+const MEMBER_FIELDS = 'name email';
+
+const populateMembers = (query) => query.populate('members.userId', MEMBER_FIELDS);
+
+const assertDates = (startDate, endDate) => {
+  if (endDate < startDate) {
+    throw new AppError('End date must be on or after the start date', 400, {
+      endDate: 'Must be on or after the start date',
+    });
+  }
+};
+
+const uniqueInviteCode = async () => {
+  for (let i = 0; i < 5; i += 1) {
+    const code = generateInviteCode();
+    if (!(await Trip.exists({ inviteCode: code }))) return code;
+  }
+  throw new AppError('Could not create an invite code. Try again', 500);
+};
+
+export const roleOf = (trip, userId) =>
+  trip.members.find((m) => String(m.userId._id ?? m.userId) === String(userId))?.role ?? null;
+
+export const hasRole = (role, minimum) => (ROLE_RANK[role] ?? 0) >= ROLE_RANK[minimum];
+
+export const createTrip = async (ownerId, data) => {
+  assertDates(data.startDate, data.endDate);
+  const trip = await Trip.create({
+    ...data,
+    inviteCode: await uniqueInviteCode(),
+    members: [{ userId: ownerId, role: ROLES.OWNER }],
+  });
+  return getTripById(trip.id);
+};
+
+export const listTrips = (userId) =>
+  populateMembers(Trip.find({ 'members.userId': userId }).sort({ startDate: 1 }));
+
+export const getTripById = async (tripId) => {
+  if (!mongoose.isValidObjectId(tripId)) throw new AppError('Trip not found', 404);
+  const trip = await populateMembers(Trip.findById(tripId));
+  if (!trip) throw new AppError('Trip not found', 404);
+  return trip;
+};
+
+// Non-members get 404, so trip ids never leak
+export const getTripForMember = async (tripId, userId) => {
+  const trip = await getTripById(tripId);
+  const role = roleOf(trip, userId);
+  if (!role) throw new AppError('Trip not found', 404);
+  return { trip, role };
+};
+
+export const updateTrip = async (trip, changes) => {
+  assertDates(changes.startDate ?? trip.startDate, changes.endDate ?? trip.endDate);
+  Object.assign(trip, changes);
+  trip.version += 1;
+  await trip.save();
+  return trip;
+};
+
+export const deleteTrip = (trip) => trip.deleteOne();
+
+export const joinTrip = async (userId, inviteCode) => {
+  const trip = await populateMembers(Trip.findOne({ inviteCode }));
+  if (!trip) throw new AppError('No trip matches this invite code', 404);
+  if (roleOf(trip, userId)) return trip;
+
+  trip.members.push({ userId, role: ROLES.EDITOR });
+  trip.version += 1;
+  await trip.save();
+  return getTripById(trip.id);
+};
