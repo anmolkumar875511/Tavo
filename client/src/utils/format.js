@@ -16,7 +16,12 @@ export const toDateInput = (value) => new Date(value).toISOString().slice(0, 10)
 export const tripDays = (start, end) =>
   Math.round((new Date(end) - new Date(start)) / 86_400_000) + 1;
 
-export const formatCurrency = (amount, currency = 'INR') =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(
-    amount,
-  );
+export const formatCurrency = (amount, currency = 'INR') => {
+  const digits = Number.isInteger(amount) ? 0 : 2;
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(amount);
+};
