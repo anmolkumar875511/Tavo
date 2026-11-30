@@ -12,6 +12,7 @@ import {
 export const tripKeys = {
   all: ['trips'],
   one: (id) => ['trips', id],
+  itinerary: (id) => ['trips', id, 'itinerary'],
 };
 
 export const useTrips = () => useQuery({ queryKey: tripKeys.all, queryFn: fetchTrips });
