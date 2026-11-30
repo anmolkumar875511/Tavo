@@ -13,3 +13,4 @@ export const ACTIVITY_CATEGORIES = Object.freeze([
   'leisure',
   'other',
 ]);
+export const EXPENSE_CATEGORIES = Object.freeze(['stay', 'food', 'transport', 'activities', 'other']);
