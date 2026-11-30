@@ -4,7 +4,8 @@ import { ACTIVITY_CATEGORIES } from '../config/constants.js';
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
 const date = z.coerce.date({ invalid_type_error: 'Pick a valid date' });
 const name = z.string().trim().min(1, 'Enter a name').max(120, 'Use at most 120 characters');
-const nonEmpty = (data) => Object.keys(data).length > 0;
+const version = z.coerce.number().int().min(1).optional();
+const nonEmpty = (data) => Object.keys(data).some((key) => key !== 'version');
 
 export const reorderSchema = z.object({ ids: z.array(objectId).min(1).max(200) });
 
@@ -21,7 +22,7 @@ export const createDestinationSchema = z.object({
 });
 
 export const updateDestinationSchema = z
-  .object({ name: name.optional(), arrivalDate: date.optional(), departureDate: date.optional() })
+  .object({ name: name.optional(), arrivalDate: date.optional(), departureDate: date.optional(), version })
   .refine(nonEmpty, { message: 'Nothing to update' });
 
 const activityFields = {
@@ -44,5 +45,8 @@ export const createActivitySchema = z.object({
 });
 
 export const updateActivitySchema = z
-  .object(Object.fromEntries(Object.entries(activityFields).map(([k, v]) => [k, v.optional()])))
+  .object({
+    ...Object.fromEntries(Object.entries(activityFields).map(([k, v]) => [k, v.optional()])),
+    version,
+  })
   .refine(nonEmpty, { message: 'Nothing to update' });
