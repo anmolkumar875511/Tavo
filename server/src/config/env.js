@@ -13,4 +13,6 @@ export const env = Object.freeze({
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
   clientUrl: process.env.CLIENT_URL ?? 'http://localhost:5173',
+  nominatimUrl: process.env.NOMINATIM_URL ?? 'https://nominatim.openstreetmap.org',
+  nominatimUserAgent: process.env.NOMINATIM_USER_AGENT ?? 'Tavo/0.1 (hackathon travel planner)',
 });
