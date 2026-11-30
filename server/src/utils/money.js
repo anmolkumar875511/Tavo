@@ -1,0 +1,3 @@
+// Money is summed in whole cents to avoid floating point drift
+export const toCents = (amount) => Math.round(amount * 100);
+export const fromCents = (cents) => cents / 100;
