@@ -9,6 +9,7 @@ const destinationSchema = new mongoose.Schema(
     order: { type: Number, required: true, default: 0 },
     arrivalDate: { type: Date, required: true },
     departureDate: { type: Date, required: true },
+    version: { type: Number, default: 1 },
   },
   { timestamps: true },
 );
