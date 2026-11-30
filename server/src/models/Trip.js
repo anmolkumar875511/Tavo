@@ -19,6 +19,8 @@ const tripSchema = new mongoose.Schema(
     members: { type: [memberSchema], default: [] },
     inviteCode: { type: String, required: true, unique: true },
     version: { type: Number, default: 1 },
+    lastEditedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    lastEditedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );
