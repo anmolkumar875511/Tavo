@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { ROLES, ROLE_RANK } from '../config/constants.js';
 import { Activity } from '../models/Activity.js';
+import { Settlement } from '../models/Settlement.js';
 import { Expense } from '../models/Expense.js';
 import { Destination } from '../models/Destination.js';
 import { Trip } from '../models/Trip.js';
@@ -73,6 +74,7 @@ export const deleteTrip = async (trip) => {
     Destination.deleteMany({ tripId: trip._id }),
     Activity.deleteMany({ tripId: trip._id }),
     Expense.deleteMany({ tripId: trip._id }),
+    Settlement.deleteMany({ tripId: trip._id }),
   ]);
   await trip.deleteOne();
 };
