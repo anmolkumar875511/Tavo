@@ -9,8 +9,10 @@ import {
   useUpdateActivity,
   useUpdateDestination,
 } from '../../hooks/useItinerary.js';
+import { useConflicts } from '../../hooks/useInsights.js';
 import { useUiStore } from '../../store/uiStore.js';
-import { buildDays, byOrder } from '../../utils/itinerary.js';
+import { buildDays, byOrder, dayKey } from '../../utils/itinerary.js';
+import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
 import { ConfirmModal } from '../ui/ConfirmModal.jsx';
@@ -19,7 +21,9 @@ import { Modal } from '../ui/Modal.jsx';
 import { ActivityForm } from './ActivityForm.jsx';
 import { DestinationForm } from './DestinationForm.jsx';
 import { DestinationItem } from './DestinationItem.jsx';
+import { OptimizeModal } from './OptimizeModal.jsx';
 import { PlaceSearch } from './PlaceSearch.jsx';
+import { RecommendationsModal } from './RecommendationsModal.jsx';
 import { SortableList } from './Sortable.jsx';
 
 export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
@@ -36,6 +40,7 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
   const deleteActivity = useDeleteActivity(trip.id);
   const reorderActivities = useReorderActivities(trip.id);
 
+  const conflicts = useConflicts(trip.id).data;
   const sorted = [...destinations].sort(byOrder);
   const close = () => {
     setModal(null);
@@ -72,12 +77,28 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Destinations</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h2 className="font-semibold">Destinations</h2>
+          {conflicts && conflicts.errorCount + conflicts.warningCount > 0 && (
+            <Badge tone={conflicts.errorCount ? 'danger' : 'warn'}>
+              {conflicts.errorCount + conflicts.warningCount}{' '}
+              {conflicts.errorCount + conflicts.warningCount === 1 ? 'conflict' : 'conflicts'}
+            </Badge>
+          )}
+          {conflicts?.conflicts.length === 0 && activities.length > 0 && <Badge tone="ok">No conflicts</Badge>}
+        </div>
         {canEdit && (
-          <Button size="sm" onClick={() => setModal({ type: 'place' })}>
-            <PlusIcon /> Add destination
-          </Button>
+          <div className="flex gap-2">
+            {sorted.length >= 3 && (
+              <Button size="sm" variant="outline" onClick={() => setModal({ type: 'optimize' })}>
+                Optimize route
+              </Button>
+            )}
+            <Button size="sm" onClick={() => setModal({ type: 'place' })}>
+              <PlusIcon /> Add destination
+            </Button>
+          </div>
         )}
       </div>
 
@@ -105,10 +126,12 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
                 days={buildDays(destination, activities)}
                 selected={selectedId === destination.id}
                 canEdit={canEdit}
+                conflicts={conflicts}
                 onSelect={() => select(selectedId === destination.id ? null : destination.id)}
                 onEditDates={() => setModal({ type: 'destination', destination })}
                 onDelete={() => setModal({ type: 'deleteDestination', destination })}
                 onAddActivity={(day) => setModal({ type: 'activity', destination, day })}
+                onSuggest={(day) => setModal({ type: 'suggest', destination, day })}
                 onEditActivity={(activity) => setModal({ type: 'activity', destination, activity })}
                 onDeleteActivity={(activity) => setModal({ type: 'deleteActivity', activity })}
                 onReorderActivities={(ids) => reorderActivities.mutate(ids)}
@@ -117,6 +140,26 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
           </ul>
         </SortableList>
       )}
+
+      <OptimizeModal
+        open={modal?.type === 'optimize'}
+        onClose={close}
+        tripId={trip.id}
+        destinations={sorted}
+        onApply={(ids) => {
+          reorderDestinations.mutate(ids);
+          close();
+        }}
+      />
+
+      <RecommendationsModal
+        open={modal?.type === 'suggest'}
+        onClose={close}
+        trip={trip}
+        destination={modal?.destination}
+        day={modal?.day}
+        dayActivities={modal?.type === 'suggest' ? activities.filter((a) => dayKey(a.start) === modal.day) : []}
+      />
 
       <Modal open={modal?.type === 'place'} onClose={close} title="Add a destination">
         {modal?.type === 'place' && (

@@ -6,12 +6,15 @@ import { formatCurrency } from '../../utils/format.js';
 import { formatActivityTime } from '../../utils/itinerary.js';
 import { SortableRow } from './Sortable.jsx';
 
-export function ActivityCard({ activity, currency, canEdit, onEdit, onDelete }) {
+export function ActivityCard({ activity, currency, canEdit, conflicts = [], onEdit, onDelete }) {
+  const hasError = conflicts.some((c) => c.severity === 'error');
   return (
     <SortableRow
       id={activity.id}
       disabled={!canEdit}
-      className="rounded-control border border-line bg-surface"
+      className={`rounded-control border bg-surface ${
+        hasError ? 'border-danger/50' : conflicts.length ? 'border-warn/50' : 'border-line'
+      }`}
     >
       {({ handleProps }) => (
         <div className="flex items-start gap-1 p-2.5">
@@ -37,6 +40,14 @@ export function ActivityCard({ activity, currency, canEdit, onEdit, onDelete }) 
             {activity.notes && (
               <p className="mt-1 line-clamp-2 text-xs text-muted">{activity.notes}</p>
             )}
+            {conflicts.map((conflict) => (
+              <p
+                key={conflict.id}
+                className={`mt-1.5 text-xs ${conflict.severity === 'error' ? 'text-danger' : 'text-warn'}`}
+              >
+                {conflict.message}
+              </p>
+            ))}
           </div>
           {canEdit && (
             <div className="flex shrink-0">

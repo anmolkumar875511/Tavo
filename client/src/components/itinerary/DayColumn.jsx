@@ -9,7 +9,9 @@ export function DayColumn({
   tripStart,
   currency,
   canEdit,
+  conflicts,
   onAdd,
+  onSuggest,
   onEdit,
   onDelete,
   onReorder,
@@ -23,11 +25,21 @@ export function DayColumn({
           Day {dayNumber(day.date, tripStart)} · {formatDay(day.date)}
         </h3>
         {canEdit && (
-          <Button variant="ghost" size="sm" onClick={() => onAdd(day.date)}>
-            <PlusIcon /> Add
-          </Button>
+          <div className="flex">
+            <Button variant="ghost" size="sm" onClick={() => onSuggest(day.date)}>
+              Suggest
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => onAdd(day.date)}>
+              <PlusIcon /> Add
+            </Button>
+          </div>
         )}
       </div>
+      {(conflicts?.byDay[day.date] ?? []).map((conflict) => (
+        <p key={conflict.id} className="mt-1 text-xs text-warn">
+          {conflict.message}
+        </p>
+      ))}
 
       {day.activities.length === 0 ? (
         <p className="py-2 text-sm text-muted">Nothing planned yet.</p>
@@ -40,6 +52,7 @@ export function DayColumn({
                 activity={activity}
                 currency={currency}
                 canEdit={canEdit}
+                conflicts={conflicts?.byActivity[activity.id]}
                 onEdit={() => onEdit(activity)}
                 onDelete={() => onDelete(activity)}
               />

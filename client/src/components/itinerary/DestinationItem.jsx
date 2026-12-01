@@ -11,10 +11,12 @@ export function DestinationItem({
   trip,
   selected,
   canEdit,
+  conflicts,
   onSelect,
   onEditDates,
   onDelete,
   onAddActivity,
+  onSuggest,
   onEditActivity,
   onDeleteActivity,
   onReorderActivities,
@@ -82,7 +84,9 @@ export function DestinationItem({
                   tripStart={trip.startDate}
                   currency={trip.currency}
                   canEdit={canEdit}
+                  conflicts={conflicts}
                   onAdd={onAddActivity}
+                  onSuggest={onSuggest}
                   onEdit={onEditActivity}
                   onDelete={onDeleteActivity}
                   onReorder={onReorderActivities}
