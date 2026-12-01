@@ -1,15 +1,17 @@
 import { useRecordPayment, useSettlements, useUndoPayment } from '../../hooks/useSettlements.js';
 import { useAuthStore } from '../../store/authStore.js';
-import { getErrorMessage } from '../../utils/errors.js';
 import { formatCurrency, formatDate } from '../../utils/format.js';
 import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
-
-const Skeleton = () => <div className="h-48 animate-pulse rounded-card bg-sunken" />;
+import { EmptyState } from '../ui/EmptyState.jsx';
+import { ErrorState } from '../ui/ErrorState.jsx';
+import { CheckIcon, WalletIcon } from '../ui/Icons.jsx';
+import { SkeletonCard, SkeletonList } from '../ui/Skeleton.jsx';
+import { getErrorMessage } from '../../utils/errors.js';
 
 export function SettlePanel({ trip, canEdit }) {
   const myId = useAuthStore((s) => s.user?.id);
-  const { data, isLoading, error } = useSettlements(trip.id);
+  const { data, isLoading, error, refetch } = useSettlements(trip.id);
   const record = useRecordPayment(trip.id);
   const undo = useUndoPayment(trip.id);
 
@@ -19,9 +21,16 @@ export function SettlePanel({ trip, canEdit }) {
   };
   const money = (amount) => formatCurrency(amount, trip.currency);
 
-  if (isLoading) return <div className="mt-6"><Skeleton /></div>;
+  if (isLoading) {
+    return (
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <SkeletonList rows={3} />
+        <SkeletonCard className="h-48" />
+      </div>
+    );
+  }
   if (error) {
-    return <p role="alert" className="mt-6 text-sm text-danger">{getErrorMessage(error)}</p>;
+    return <ErrorState className="mt-6" error={error} onRetry={refetch} title="We couldn’t load settlements" />;
   }
 
   const balances = [...data.balances].sort((a, b) => b.amount - a.amount);
@@ -36,19 +45,25 @@ export function SettlePanel({ trip, canEdit }) {
           {record.error && (
             <p role="alert" className="mt-3 text-sm text-danger">{getErrorMessage(record.error)}</p>
           )}
-          <Card className="mt-4">
-            {data.allSettled ? (
-              <p className="px-5 py-10 text-center text-sm text-muted">
-                {nothingYet ? 'Add expenses to see who owes whom.' : 'Everyone is settled up.'}
-              </p>
-            ) : (
+          {data.allSettled ? (
+            <EmptyState
+              className="mt-4"
+              icon={nothingYet ? <WalletIcon className="h-5 w-5" /> : <CheckIcon className="h-5 w-5" />}
+              title={nothingYet ? 'Nothing to settle yet' : 'Everyone is settled up'}
+            >
+              {nothingYet
+                ? 'Add expenses on the Expenses tab and Tavo will work out who owes whom.'
+                : 'No one owes anything right now.'}
+            </EmptyState>
+          ) : (
+            <Card className="mt-4">
               <ul className="divide-y divide-line">
                 {data.payments.map((payment) => (
                   <li
                     key={`${payment.fromUserId}-${payment.toUserId}`}
-                    className="flex items-center gap-3 px-4 py-3"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3"
                   >
-                    <p className="min-w-0 flex-1 text-sm">
+                    <p className="min-w-0 basis-full text-sm sm:flex-1 sm:basis-0">
                       <span className="font-medium">{nameOf(payment.fromUserId)}</span>
                       <span className="text-muted"> pays </span>
                       <span className="font-medium">{nameOf(payment.toUserId)}</span>
@@ -58,6 +73,7 @@ export function SettlePanel({ trip, canEdit }) {
                       <Button
                         size="sm"
                         variant="outline"
+                        className="ml-auto sm:ml-0"
                         loading={record.isPending}
                         onClick={() => record.mutate(payment)}
                       >
@@ -67,8 +83,8 @@ export function SettlePanel({ trip, canEdit }) {
                   </li>
                 ))}
               </ul>
-            )}
-          </Card>
+            </Card>
+          )}
         </section>
 
         {hasHistory && (
