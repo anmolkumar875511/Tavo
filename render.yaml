@@ -1,0 +1,32 @@
+# Render Blueprint: New > Blueprint > pick this repo. Fill the secret values when asked.
+services:
+  - type: web
+    name: tavo-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --workspace server
+    startCommand: npm start --workspace server
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 20
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false # your Vercel URL, e.g. https://tavo.vercel.app (comma separate more)
+      - key: OPENTRIPMAP_KEY
+        sync: false
+      - key: AIPIPE_TOKEN
+        sync: false
+      - key: AIPIPE_BASE_URL
+        value: https://aipipe.org/openrouter/v1
+      - key: LLM_MODEL
+        sync: false
+      - key: OSRM_URL
+        value: https://router.project-osrm.org
+      - key: NOMINATIM_USER_AGENT
+        sync: false # e.g. Tavo/1.0 (you@example.com)
