@@ -4,6 +4,7 @@ import { ExpensesPanel } from '../components/expenses/ExpensesPanel.jsx';
 import { ItineraryPanel } from '../components/itinerary/ItineraryPanel.jsx';
 import { DeleteTripModal } from '../components/trips/DeleteTripModal.jsx';
 import { LastEdited } from '../components/trips/LastEdited.jsx';
+import { SettlePanel } from '../components/settle/SettlePanel.jsx';
 import { InviteCard } from '../components/trips/InviteCard.jsx';
 import { MemberList } from '../components/trips/MemberList.jsx';
 import { PresenceBar } from '../components/trips/PresenceBar.jsx';
@@ -13,6 +14,7 @@ import { Button } from '../components/ui/Button.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
 import { Tabs } from '../components/ui/Tabs.jsx';
+import { useBudgetAlerts } from '../hooks/useBudgetAlerts.js';
 import { useItinerary } from '../hooks/useItinerary.js';
 import { useDeleteTrip, useTrip, useUpdateTrip } from '../hooks/useTrip.js';
 import { useTripRealtime } from '../hooks/useTripRealtime.js';
@@ -27,6 +29,7 @@ const TripMap = lazy(() => import('../components/map/TripMap.jsx'));
 const TABS = [
   { id: 'plan', label: 'Plan' },
   { id: 'expenses', label: 'Expenses' },
+  { id: 'settle', label: 'Settle' },
   { id: 'members', label: 'Members' },
 ];
 
@@ -94,6 +97,7 @@ export default function TripWorkspace() {
   const select = useUiStore((s) => s.selectDestination);
   const myId = useAuthStore((s) => s.user?.id);
   const presence = useTripRealtime(id);
+  useBudgetAlerts(id);
 
   useEffect(() => {
     select(null);
@@ -152,6 +156,8 @@ export default function TripWorkspace() {
       {tab === 'plan' && <PlanTab trip={trip} canEdit={canEdit} />}
 
       {tab === 'expenses' && <ExpensesPanel trip={trip} canEdit={canEdit} />}
+
+      {tab === 'settle' && <SettlePanel trip={trip} canEdit={canEdit} />}
 
       {tab === 'members' && (
         <div className="mt-6 grid max-w-3xl gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
