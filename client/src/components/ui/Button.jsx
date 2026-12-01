@@ -4,7 +4,8 @@ const variants = {
   ghost: 'text-muted hover:bg-sunken hover:text-ink',
 };
 
-const sizes = { md: 'h-10 px-4 text-sm', sm: 'h-8 px-3 text-sm' };
+// Small buttons are taller on touch screens so they are easy to hit
+const sizes = { md: 'h-10 px-4 text-sm', sm: 'h-9 px-3 text-sm sm:h-8' };
 
 export function Button({
   variant = 'primary',

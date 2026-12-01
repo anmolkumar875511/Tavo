@@ -37,3 +37,29 @@ export const SearchIcon = icon(
   </>,
 );
 export const ChevronIcon = icon(<path d="M5 8l5 5 5-5" />);
+export const PinIcon = icon(
+  <>
+    <path d="M10 17s5.5-4.6 5.5-9A5.5 5.5 0 0 0 4.5 8c0 4.4 5.5 9 5.5 9z" />
+    <circle cx="10" cy="8" r="2" />
+  </>,
+);
+export const WalletIcon = icon(
+  <>
+    <path d="M4 6.5A1.5 1.5 0 0 1 5.5 5H15v10H5.5A1.5 1.5 0 0 1 4 13.5v-7z" />
+    <path d="M15 8.5h-2.5a1.5 1.5 0 0 0 0 3H15" />
+  </>,
+);
+export const CheckIcon = icon(<path d="M4.5 10.5l3.5 3.5 7.5-8" />);
+export const SuitcaseIcon = icon(
+  <>
+    <rect x="3.5" y="6.5" width="13" height="9" rx="1.8" />
+    <path d="M7.5 6.5V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.5" />
+  </>,
+);
+export const ListIcon = icon(<path d="M7 5.5h9M7 10h9M7 14.5h9M4 5.5h.01M4 10h.01M4 14.5h.01" />);
+export const MapIcon = icon(
+  <>
+    <path d="M3.5 5.5l4-1.5 5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5V5.5z" />
+    <path d="M7.5 4v10.5M12.5 5.5V16" />
+  </>,
+);
