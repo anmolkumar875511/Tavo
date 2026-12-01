@@ -10,7 +10,7 @@ export function DestinationForm({ destination, trip, onSubmit, loading, error, o
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit(Object.fromEntries(new FormData(e.currentTarget)));
+    onSubmit({ ...Object.fromEntries(new FormData(e.currentTarget)), version: destination.version });
   };
 
   return (

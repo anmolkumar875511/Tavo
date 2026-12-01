@@ -20,6 +20,7 @@ export function ActivityForm({ activity, day, trip, onSubmit, loading, error, on
       end: f.endTime ? toUtcIso(f.date, f.endTime) : null,
       cost: Number(f.cost || 0),
       notes: f.notes ?? '',
+      version: activity?.version,
     });
   };
 
