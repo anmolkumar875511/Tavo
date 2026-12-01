@@ -4,6 +4,7 @@ import activityRoutes from './activityRoutes.js';
 import expenseRoutes from './expenseRoutes.js';
 import destinationRoutes from './destinationRoutes.js';
 import placesRoutes from './placesRoutes.js';
+import settlementRoutes from './settlementRoutes.js';
 import tripRoutes from './tripRoutes.js';
 
 const router = Router();
@@ -14,6 +15,7 @@ router.use('/trips', tripRoutes);
 router.use('/destinations', destinationRoutes);
 router.use('/activities', activityRoutes);
 router.use('/expenses', expenseRoutes);
+router.use('/settlements', settlementRoutes);
 router.use('/places', placesRoutes);
 
 export default router;
