@@ -10,13 +10,14 @@ import {
   useUpdateDestination,
 } from '../../hooks/useItinerary.js';
 import { useConflicts } from '../../hooks/useInsights.js';
+import { toast } from '../../store/toastStore.js';
 import { useUiStore } from '../../store/uiStore.js';
 import { buildDays, byOrder, dayKey } from '../../utils/itinerary.js';
 import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
-import { Card } from '../ui/Card.jsx';
 import { ConfirmModal } from '../ui/ConfirmModal.jsx';
-import { PlusIcon } from '../ui/Icons.jsx';
+import { EmptyState } from '../ui/EmptyState.jsx';
+import { PinIcon, PlusIcon } from '../ui/Icons.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { ActivityForm } from './ActivityForm.jsx';
 import { DestinationForm } from './DestinationForm.jsx';
@@ -103,14 +104,22 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
       </div>
 
       {sorted.length === 0 ? (
-        <Card className="mt-4 flex flex-col items-center px-6 py-12 text-center">
-          <p className="font-medium">Where are you headed?</p>
-          <p className="mt-1 max-w-xs text-sm text-muted">
-            {canEdit
-              ? 'Search for a place to add your first stop. It will appear on the map.'
-              : 'No destinations have been added yet.'}
-          </p>
-        </Card>
+        <EmptyState
+          className="mt-4"
+          icon={<PinIcon className="h-5 w-5" />}
+          title="Where are you headed?"
+          action={
+            canEdit && (
+              <Button onClick={() => setModal({ type: 'place' })}>
+                <PlusIcon /> Add destination
+              </Button>
+            )
+          }
+        >
+          {canEdit
+            ? 'Search for a place to add your first stop. It will appear on the map.'
+            : 'No destinations have been added yet.'}
+        </EmptyState>
       ) : (
         <SortableList
           ids={sorted.map((d) => d.id)}
@@ -147,7 +156,7 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
         tripId={trip.id}
         destinations={sorted}
         onApply={(ids) => {
-          reorderDestinations.mutate(ids);
+          reorderDestinations.mutate(ids, { onSuccess: () => toast.success('Route updated') });
           close();
         }}
       />

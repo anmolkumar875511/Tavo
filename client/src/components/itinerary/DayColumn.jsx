@@ -42,7 +42,9 @@ export function DayColumn({
       ))}
 
       {day.activities.length === 0 ? (
-        <p className="py-2 text-sm text-muted">Nothing planned yet.</p>
+        <p className="mt-2 rounded-control border border-dashed border-line px-3 py-3 text-center text-sm text-muted">
+          Nothing planned for this day yet.
+        </p>
       ) : (
         <SortableList ids={ids} onReorder={onReorder}>
           <ul className="mt-2 space-y-2">

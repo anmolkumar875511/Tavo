@@ -53,9 +53,10 @@ export function ActivityForm({ activity, day, trip, onSubmit, loading, error, on
           error={fields.cost}
         />
       </div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <Input
           label="Date"
+          className="col-span-2 sm:col-span-1"
           name="date"
           type="date"
           min={toDateInput(trip.startDate)}
