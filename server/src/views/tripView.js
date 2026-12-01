@@ -21,6 +21,9 @@ export const tripView = (trip, viewerId) => {
     myRole,
     inviteCode: myRole === ROLES.VIEWER ? undefined : trip.inviteCode,
     version: trip.version,
+    lastEdit: trip.lastEditedBy?.name
+      ? { by: trip.lastEditedBy.name, at: trip.lastEditedAt }
+      : null,
     updatedAt: trip.updatedAt,
   };
 };
