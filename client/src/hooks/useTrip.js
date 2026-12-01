@@ -8,6 +8,7 @@ import {
   joinTripRequest,
   updateTripRequest,
 } from '../api/trip.api.js';
+import { toast } from '../store/toastStore.js';
 
 export const tripKeys = {
   all: ['trips'],
@@ -58,6 +59,7 @@ export const useDeleteTrip = () => {
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: tripKeys.one(id) });
       queryClient.invalidateQueries({ queryKey: tripKeys.all, exact: true });
+      toast.success('Trip deleted');
       navigate('/', { replace: true });
     },
   });
@@ -71,6 +73,7 @@ export const useJoinTrip = () => {
     onSuccess: (trip) => {
       queryClient.setQueryData(tripKeys.one(trip.id), trip);
       queryClient.invalidateQueries({ queryKey: tripKeys.all, exact: true });
+      toast.success(`You joined ${trip.title}`);
       navigate(`/trips/${trip.id}`, { replace: true });
     },
   });

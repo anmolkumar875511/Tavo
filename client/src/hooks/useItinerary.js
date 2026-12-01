@@ -44,6 +44,7 @@ const useOptimisticReorder = (tripId, request, apply) => {
   const queryClient = useQueryClient();
   const key = tripKeys.itinerary(tripId);
   return useItineraryMutation(tripId, (ids) => request(tripId, ids), {
+    meta: { toast: true }, // no form to show the error in, so it appears as a toast
     onMutate: async (ids) => {
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData(key);
