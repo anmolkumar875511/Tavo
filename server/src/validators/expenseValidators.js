@@ -1,5 +1,17 @@
 import { z } from 'zod';
 import { EXPENSE_CATEGORIES } from '../config/constants.js';
+import { objectId } from './common.js';
+
+const splitAmong = z
+  .array(
+    z.object({
+      userId: objectId,
+      share: z.coerce.number().min(0, 'Share cannot be negative').max(1e9).optional(),
+    }),
+  )
+  .min(1, 'Pick at least one person')
+  .max(50)
+  .optional();
 
 const fields = {
   title: z.string().trim().min(1, 'Enter a title').max(120, 'Use at most 120 characters'),
@@ -18,11 +30,13 @@ export const createExpenseSchema = z.object({
   date: fields.date,
   category: fields.category.default('other'),
   paidBy: fields.paidBy.optional(),
+  splitAmong,
 });
 
 export const updateExpenseSchema = z
   .object({
     ...Object.fromEntries(Object.entries(fields).map(([key, schema]) => [key, schema.optional()])),
+    splitAmong,
     version: z.coerce.number().int().min(1).optional(),
   })
   .refine((data) => Object.keys(data).some((key) => key !== 'version'), {

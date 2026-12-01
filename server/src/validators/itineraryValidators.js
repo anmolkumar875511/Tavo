@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ACTIVITY_CATEGORIES } from '../config/constants.js';
+import { objectId } from './common.js';
 
-const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
 const date = z.coerce.date({ invalid_type_error: 'Pick a valid date' });
 const name = z.string().trim().min(1, 'Enter a name').max(120, 'Use at most 120 characters');
 const version = z.coerce.number().int().min(1).optional();
