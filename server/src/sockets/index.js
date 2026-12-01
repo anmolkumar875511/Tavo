@@ -5,7 +5,7 @@ import { setIo } from './realtime.js';
 import { registerTripHandlers } from './tripHandlers.js';
 
 export const initSockets = (httpServer) => {
-  const io = new Server(httpServer, { cors: { origin: env.clientUrl } });
+  const io = new Server(httpServer, { cors: { origin: env.clientUrls } });
   setIo(io);
 
   io.use(async (socket, next) => {
