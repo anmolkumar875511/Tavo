@@ -25,3 +25,21 @@ export const formatCurrency = (amount, currency = 'INR') => {
     maximumFractionDigits: digits,
   }).format(amount);
 };
+
+const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+
+export const formatRelative = (value, now = Date.now()) => {
+  const seconds = Math.round((new Date(value).getTime() - now) / 1000);
+  if (Math.abs(seconds) < 45) return 'just now';
+  const steps = [
+    ['minute', 60],
+    ['hour', 3600],
+    ['day', 86400],
+  ];
+  let unit = 'minute';
+  let size = 60;
+  for (const [name, span] of steps) {
+    if (Math.abs(seconds) >= span) [unit, size] = [name, span];
+  }
+  return relative.format(Math.round(seconds / size), unit);
+};
