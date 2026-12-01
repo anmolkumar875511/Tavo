@@ -7,19 +7,19 @@ import {
   useUpdateExpense,
 } from '../../hooks/useExpenses.js';
 import { useAuthStore } from '../../store/authStore.js';
-import { getErrorMessage } from '../../utils/errors.js';
 import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
 import { ConfirmModal } from '../ui/ConfirmModal.jsx';
-import { PlusIcon } from '../ui/Icons.jsx';
+import { EmptyState } from '../ui/EmptyState.jsx';
+import { ErrorState } from '../ui/ErrorState.jsx';
+import { PlusIcon, WalletIcon } from '../ui/Icons.jsx';
 import { Modal } from '../ui/Modal.jsx';
+import { SkeletonCard, SkeletonList } from '../ui/Skeleton.jsx';
 import { BudgetCard } from './BudgetCard.jsx';
 import { CategoryBreakdown } from './CategoryBreakdown.jsx';
 import { SpendingCharts } from './SpendingCharts.jsx';
 import { ExpenseForm } from './ExpenseForm.jsx';
 import { ExpenseRow } from './ExpenseRow.jsx';
-
-const Skeleton = ({ className }) => <div className={`animate-pulse rounded-card bg-sunken ${className}`} />;
 
 export function ExpensesPanel({ trip, canEdit }) {
   const [modal, setModal] = useState(null);
@@ -40,19 +40,25 @@ export function ExpensesPanel({ trip, canEdit }) {
       ? update.mutate({ id: modal.expense.id, ...payload }, { onSuccess: close })
       : add.mutate(payload, { onSuccess: close });
 
-  const error = expenses.error ?? summary.error;
-  if (error) {
+  const failed = expenses.error ?? summary.error;
+  if (failed) {
     return (
-      <p role="alert" className="mt-6 text-sm text-danger">
-        {getErrorMessage(error)}
-      </p>
+      <ErrorState
+        className="mt-6"
+        error={failed}
+        title="We couldn’t load expenses"
+        onRetry={() => {
+          expenses.refetch();
+          summary.refetch();
+        }}
+      />
     );
   }
 
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <h2 className="font-semibold">Expenses</h2>
           {canEdit && (
             <Button size="sm" onClick={() => setModal({ type: 'form' })}>
@@ -62,16 +68,23 @@ export function ExpensesPanel({ trip, canEdit }) {
         </div>
 
         <div className="mt-4">
-          {expenses.isLoading && <Skeleton className="h-48" />}
+          {expenses.isLoading && <SkeletonList rows={4} />}
           {expenses.data?.length === 0 && (
-            <Card className="flex flex-col items-center px-6 py-12 text-center">
-              <p className="font-medium">No expenses yet</p>
-              <p className="mt-1 max-w-xs text-sm text-muted">
-                {canEdit
-                  ? 'Add what you spend and Tavo will keep the totals and budget up to date.'
-                  : 'Nothing has been recorded yet.'}
-              </p>
-            </Card>
+            <EmptyState
+              icon={<WalletIcon className="h-5 w-5" />}
+              title="No expenses yet"
+              action={
+                canEdit && (
+                  <Button onClick={() => setModal({ type: 'form' })}>
+                    <PlusIcon /> Add expense
+                  </Button>
+                )
+              }
+            >
+              {canEdit
+                ? 'Add what you spend and Tavo will keep the totals and budget up to date.'
+                : 'Nothing has been recorded yet.'}
+            </EmptyState>
           )}
           {expenses.data?.length > 0 && (
             <Card>
@@ -95,7 +108,10 @@ export function ExpensesPanel({ trip, canEdit }) {
 
       <div className="space-y-6">
         {summary.isLoading ? (
-          <Skeleton className="h-40" />
+          <>
+            <SkeletonCard className="h-32" />
+            <SkeletonCard className="h-40" />
+          </>
         ) : (
           <>
             <BudgetCard summary={summary.data} />
