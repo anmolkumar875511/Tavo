@@ -15,6 +15,7 @@ import { PlusIcon } from '../ui/Icons.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { BudgetCard } from './BudgetCard.jsx';
 import { CategoryBreakdown } from './CategoryBreakdown.jsx';
+import { SpendingCharts } from './SpendingCharts.jsx';
 import { ExpenseForm } from './ExpenseForm.jsx';
 import { ExpenseRow } from './ExpenseRow.jsx';
 
@@ -92,13 +93,14 @@ export function ExpensesPanel({ trip, canEdit }) {
         </div>
       </div>
 
-      <div className="space-y-6 lg:sticky lg:top-6 lg:self-start">
+      <div className="space-y-6">
         {summary.isLoading ? (
           <Skeleton className="h-40" />
         ) : (
           <>
             <BudgetCard summary={summary.data} />
             <CategoryBreakdown summary={summary.data} />
+            <SpendingCharts summary={summary.data} members={trip.members} />
           </>
         )}
       </div>

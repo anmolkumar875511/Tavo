@@ -19,7 +19,7 @@ export function BudgetCard({ summary }) {
       {tone ? (
         <>
           <div
-            className="mt-4 h-2 overflow-hidden rounded-full bg-sunken"
+            className="relative mt-4 h-2 overflow-hidden rounded-full bg-sunken"
             role="progressbar"
             aria-valuenow={Math.min(usedPercent, 100)}
             aria-valuemin={0}
@@ -30,6 +30,7 @@ export function BudgetCard({ summary }) {
               className={`h-full rounded-full transition-[width] duration-500 ${tone.bar}`}
               style={{ width: `${Math.min(usedPercent, 100)}%` }}
             />
+            <span className="absolute inset-y-0 left-[80%] w-px bg-ink/25" aria-hidden="true" />
           </div>
           <div className="mt-2 flex items-center justify-between text-sm">
             <span className={`font-medium ${tone.text}`}>{tone.label}</span>
