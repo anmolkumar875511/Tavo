@@ -43,3 +43,11 @@ export const formatRelative = (value, now = Date.now()) => {
   }
   return relative.format(Math.round(seconds / size), unit);
 };
+
+export const formatDuration = (minutes) => {
+  const rounded = Math.round(minutes);
+  const hours = Math.floor(rounded / 60);
+  const rest = rounded % 60;
+  if (!hours) return `${rest} min`;
+  return rest ? `${hours} h ${rest} min` : `${hours} h`;
+};

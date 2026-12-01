@@ -47,3 +47,18 @@ export const buildDays = (destination, activities) => {
     activities: mine.filter((a) => dayKey(a.start) === date).sort(byOrder),
   }));
 };
+
+// First free half-hour after the day's last activity (never before 9:00)
+export const nextSlot = (day, dayActivities, durationHrs) => {
+  const HOUR = 3_600_000;
+  const HALF_HOUR = 1_800_000;
+  const lastEnd = dayActivities.reduce(
+    (latest, a) => Math.max(latest, Date.parse(a.end ?? a.start) + (a.end ? 0 : HOUR)),
+    Date.parse(`${day}T09:00:00Z`),
+  );
+  const start = Math.ceil(lastEnd / HALF_HOUR) * HALF_HOUR;
+  return {
+    start: new Date(start).toISOString(),
+    end: new Date(start + durationHrs * HOUR).toISOString(),
+  };
+};
