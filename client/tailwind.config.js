@@ -26,8 +26,12 @@ export default {
           from: { opacity: '0', transform: 'translateY(8px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
         },
+        'sheet-in': {
+          from: { transform: 'translateY(24px)', opacity: '0' },
+          to: { transform: 'translateY(0)', opacity: '1' },
+        },
       },
-      animation: { 'toast-in': 'toast-in 180ms ease-out' },
+      animation: { 'toast-in': 'toast-in 180ms ease-out', 'sheet-in': 'sheet-in 220ms ease-out' },
       boxShadow: { soft: '0 1px 2px rgb(20 33 43 / 0.06), 0 4px 16px rgb(20 33 43 / 0.04)' },
     },
   },
