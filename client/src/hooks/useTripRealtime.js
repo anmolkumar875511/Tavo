@@ -45,17 +45,17 @@ export const useTripRealtime = (tripId) => {
       [EVENTS.PRESENCE]: (e) => e.tripId === tripId && setState((s) => ({ ...s, users: e.users })),
       [EVENTS.ITINERARY]: (e) => {
         syncMeta(e);
-        invalidate(tripKeys.itinerary(tripId));
+        invalidate(tripKeys.itinerary(tripId), tripKeys.conflicts(tripId));
         announce(e);
       },
       [EVENTS.EXPENSE]: (e) => {
         syncMeta(e);
-        invalidate(tripKeys.expenses(tripId), tripKeys.summary(tripId));
+        invalidate(tripKeys.expenses(tripId), tripKeys.summary(tripId), tripKeys.settlements(tripId));
         announce(e);
       },
       [EVENTS.MEMBER_JOINED]: (e) => {
         syncMeta(e);
-        invalidate(tripKeys.one(tripId), tripKeys.all);
+        invalidate(tripKeys.one(tripId), tripKeys.all, tripKeys.settlements(tripId));
         announce(e);
       },
       [EVENTS.TRIP]: (e) => {

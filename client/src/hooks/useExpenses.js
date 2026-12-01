@@ -22,6 +22,7 @@ const useExpenseMutation = (tripId, mutationFn) => {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: tripKeys.expenses(tripId) });
       queryClient.invalidateQueries({ queryKey: tripKeys.summary(tripId) });
+      queryClient.invalidateQueries({ queryKey: tripKeys.settlements(tripId) });
     },
   });
 };

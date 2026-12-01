@@ -20,7 +20,10 @@ const useItineraryMutation = (tripId, mutationFn, options = {}) => {
   return useMutation({
     mutationFn,
     ...options,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: tripKeys.itinerary(tripId) }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: tripKeys.itinerary(tripId) });
+      queryClient.invalidateQueries({ queryKey: tripKeys.conflicts(tripId) });
+    },
   });
 };
 

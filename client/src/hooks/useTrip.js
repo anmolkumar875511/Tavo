@@ -15,6 +15,9 @@ export const tripKeys = {
   itinerary: (id) => ['trips', id, 'itinerary'],
   expenses: (id) => ['trips', id, 'expenses'],
   summary: (id) => ['trips', id, 'summary'],
+  conflicts: (id) => ['trips', id, 'conflicts'],
+  settlements: (id) => ['trips', id, 'settlements'],
+  recommendations: (id, destinationId, day) => ['trips', id, 'recommendations', destinationId, day],
 };
 
 export const useTrips = () => useQuery({ queryKey: tripKeys.all, queryFn: fetchTrips });
