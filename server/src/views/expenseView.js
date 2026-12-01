@@ -7,6 +7,7 @@ export const expenseView = (e) => ({
   paidBy: e.paidBy.toString(),
   splitAmong: e.splitAmong.map((s) => ({ userId: s.userId.toString(), share: s.share })),
   date: e.date,
+  version: e.version,
   createdAt: e.createdAt,
 });
 

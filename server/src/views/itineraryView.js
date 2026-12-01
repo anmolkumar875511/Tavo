@@ -7,6 +7,7 @@ export const destinationView = (d) => ({
   order: d.order,
   arrivalDate: d.arrivalDate,
   departureDate: d.departureDate,
+  version: d.version,
 });
 
 export const activityView = (a) => ({
@@ -20,6 +21,7 @@ export const activityView = (a) => ({
   cost: a.cost,
   notes: a.notes,
   order: a.order,
+  version: a.version,
 });
 
 export const itineraryView = ({ destinations, activities }) => ({
