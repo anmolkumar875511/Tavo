@@ -2,13 +2,20 @@
   "name": "tavo",
   "private": true,
   "type": "module",
-  "workspaces": ["client", "server"],
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
     "dev:server": "npm run dev -w server",
     "dev:client": "npm run dev -w client",
     "dev": "concurrently -n server,client -c blue,green \"npm:dev:server\" \"npm:dev:client\"",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "build": "npm run build -w client",
+    "test": "npm test -w server",
+    "seed": "npm run seed -w server",
+    "start": "npm start -w server"
   },
   "devDependencies": {
     "@eslint/js": "^9.12.0",
@@ -18,5 +25,8 @@
     "eslint-plugin-react-hooks": "^5.0.0",
     "globals": "^15.11.0",
     "prettier": "^3.3.3"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
