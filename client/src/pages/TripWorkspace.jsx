@@ -3,8 +3,10 @@ import { Link, useParams } from 'react-router-dom';
 import { ExpensesPanel } from '../components/expenses/ExpensesPanel.jsx';
 import { ItineraryPanel } from '../components/itinerary/ItineraryPanel.jsx';
 import { DeleteTripModal } from '../components/trips/DeleteTripModal.jsx';
+import { LastEdited } from '../components/trips/LastEdited.jsx';
 import { InviteCard } from '../components/trips/InviteCard.jsx';
 import { MemberList } from '../components/trips/MemberList.jsx';
+import { PresenceBar } from '../components/trips/PresenceBar.jsx';
 import { TripForm } from '../components/trips/TripForm.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
@@ -13,6 +15,8 @@ import { Modal } from '../components/ui/Modal.jsx';
 import { Tabs } from '../components/ui/Tabs.jsx';
 import { useItinerary } from '../hooks/useItinerary.js';
 import { useDeleteTrip, useTrip, useUpdateTrip } from '../hooks/useTrip.js';
+import { useTripRealtime } from '../hooks/useTripRealtime.js';
+import { useAuthStore } from '../store/authStore.js';
 import { useUiStore } from '../store/uiStore.js';
 import { ROLE_LABELS, ROLE_TONES } from '../utils/constants.js';
 import { getErrorMessage } from '../utils/errors.js';
@@ -88,6 +92,8 @@ export default function TripWorkspace() {
   const update = useUpdateTrip();
   const remove = useDeleteTrip();
   const select = useUiStore((s) => s.selectDestination);
+  const myId = useAuthStore((s) => s.user?.id);
+  const presence = useTripRealtime(id);
 
   useEffect(() => {
     select(null);
@@ -122,6 +128,10 @@ export default function TripWorkspace() {
             {formatDateRange(trip.startDate, trip.endDate)} · {days} {days === 1 ? 'day' : 'days'}
             {trip.budget > 0 && ` · ${formatCurrency(trip.budget, trip.currency)} budget`}
           </p>
+        </div>
+        <div className="flex flex-col items-end gap-2">
+          <PresenceBar users={presence.users} connected={presence.connected} myId={myId} />
+          <LastEdited lastEdit={trip.lastEdit} />
         </div>
         {isOwner && (
           <div className="flex gap-2">
