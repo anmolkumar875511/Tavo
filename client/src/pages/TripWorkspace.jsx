@@ -12,10 +12,14 @@ import { TripForm } from '../components/trips/TripForm.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { Card } from '../components/ui/Card.jsx';
+import { ErrorState } from '../components/ui/ErrorState.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
+import { Segmented } from '../components/ui/Segmented.jsx';
+import { Skeleton, SkeletonList, WorkspaceSkeleton } from '../components/ui/Skeleton.jsx';
 import { Tabs } from '../components/ui/Tabs.jsx';
 import { useBudgetAlerts } from '../hooks/useBudgetAlerts.js';
 import { useItinerary } from '../hooks/useItinerary.js';
+import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { useDeleteTrip, useTrip, useUpdateTrip } from '../hooks/useTrip.js';
 import { useTripRealtime } from '../hooks/useTripRealtime.js';
 import { useAuthStore } from '../store/authStore.js';
@@ -33,9 +37,10 @@ const TABS = [
   { id: 'members', label: 'Members' },
 ];
 
-function Skeleton({ className = 'h-40' }) {
-  return <div className={`animate-pulse rounded-card bg-sunken ${className}`} />;
-}
+const VIEWS = [
+  { value: 'list', label: 'List' },
+  { value: 'map', label: 'Map' },
+];
 
 function NotFound({ message }) {
   return (
@@ -50,38 +55,48 @@ function NotFound({ message }) {
 }
 
 function PlanTab({ trip, canEdit }) {
-  const { data, isLoading, error } = useItinerary(trip.id);
+  const { data, isLoading, error, refetch } = useItinerary(trip.id);
   const selectedId = useUiStore((s) => s.selectedDestinationId);
   const select = useUiStore((s) => s.selectDestination);
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const [view, setView] = useState('list');
 
-  if (isLoading) return <Skeleton className="mt-6 h-72" />;
-  if (error) {
-    return (
-      <p role="alert" className="mt-6 text-sm text-danger">
-        {getErrorMessage(error)}
-      </p>
-    );
-  }
+  if (isLoading) return <div className="mt-6"><SkeletonList rows={3} /></div>;
+  if (error) return <ErrorState className="mt-6" error={error} onRetry={refetch} title="We couldn’t load the plan" />;
 
   const destinations = [...data.destinations].sort((a, b) => a.order - b.order);
+  // On phones the list and the map take turns. The map mounts only while visible, so it always gets a real size
+  const showList = wide || view === 'list';
+  const showMap = wide || view === 'map';
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-      <ItineraryPanel
-        trip={trip}
-        destinations={destinations}
-        activities={data.activities}
-        canEdit={canEdit}
-      />
-      <div className="isolate h-[22rem] overflow-hidden rounded-card border border-line lg:sticky lg:top-6 lg:h-[calc(100vh-13rem)]">
-        <Suspense fallback={<Skeleton className="h-full rounded-none" />}>
-          <TripMap
+    <div className="mt-6">
+      {!wide && (
+        <div className="mb-4 flex justify-center">
+          <Segmented label="Plan view" options={VIEWS} value={view} onChange={setView} />
+        </div>
+      )}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+        {showList && (
+          <ItineraryPanel
+            trip={trip}
             destinations={destinations}
             activities={data.activities}
-            selectedId={selectedId}
-            onSelect={select}
+            canEdit={canEdit}
           />
-        </Suspense>
+        )}
+        {showMap && (
+          <div className="isolate h-[min(70dvh,34rem)] overflow-hidden rounded-card border border-line lg:sticky lg:top-6 lg:h-[calc(100vh-13rem)]">
+            <Suspense fallback={<Skeleton className="h-full rounded-none" />}>
+              <TripMap
+                destinations={destinations}
+                activities={data.activities}
+                selectedId={selectedId}
+                onSelect={select}
+              />
+            </Suspense>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -104,7 +119,7 @@ export default function TripWorkspace() {
     return () => select(null);
   }, [id, select]);
 
-  if (isLoading) return <Skeleton />;
+  if (isLoading) return <WorkspaceSkeleton />;
   if (error) return <NotFound message={getErrorMessage(error)} />;
 
   const isOwner = trip.myRole === 'owner';
@@ -122,10 +137,10 @@ export default function TripWorkspace() {
         ← All trips
       </Link>
 
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight">{trip.title}</h1>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="min-w-0 break-words text-xl font-semibold tracking-tight sm:text-2xl">{trip.title}</h1>
             <Badge tone={ROLE_TONES[trip.myRole]}>{ROLE_LABELS[trip.myRole]}</Badge>
           </div>
           <p className="mt-1 text-sm text-muted">
@@ -133,7 +148,7 @@ export default function TripWorkspace() {
             {trip.budget > 0 && ` · ${formatCurrency(trip.budget, trip.currency)} budget`}
           </p>
         </div>
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-col gap-2 sm:items-end">
           <PresenceBar users={presence.users} connected={presence.connected} myId={myId} />
           <LastEdited lastEdit={trip.lastEdit} />
         </div>
@@ -149,7 +164,7 @@ export default function TripWorkspace() {
         )}
       </div>
 
-      <div className="mt-6">
+      <div className="mt-5 sm:mt-6">
         <Tabs tabs={TABS} value={tab} onChange={setTab} />
       </div>
 

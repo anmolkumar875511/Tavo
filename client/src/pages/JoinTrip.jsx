@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Card } from '../components/ui/Card.jsx';
+import { WorkspaceSkeleton } from '../components/ui/Skeleton.jsx';
 import { useJoinTrip } from '../hooks/useTrip.js';
 import { getErrorMessage } from '../utils/errors.js';
 
@@ -27,5 +28,5 @@ export default function JoinTrip() {
     );
   }
 
-  return <div className="h-40 animate-pulse rounded-card bg-sunken" aria-label="Joining trip" />;
+  return <WorkspaceSkeleton />;
 }
