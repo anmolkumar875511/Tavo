@@ -16,7 +16,7 @@ export function TripCard({ trip }) {
           <Badge tone={ROLE_TONES[trip.myRole]}>{ROLE_LABELS[trip.myRole]}</Badge>
         </div>
         <p className="mt-1 text-sm text-muted">{formatDateRange(trip.startDate, trip.endDate)}</p>
-        <dl className="mt-5 flex gap-6 text-sm">
+        <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
           <div>
             <dt className="text-muted">Length</dt>
             <dd className="font-medium">

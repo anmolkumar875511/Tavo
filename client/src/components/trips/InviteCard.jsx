@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../ui/Button.jsx';
+import { toast } from '../../store/toastStore.js';
 import { Card } from '../ui/Card.jsx';
 
 export function InviteCard({ code }) {
@@ -7,9 +8,13 @@ export function InviteCard({ code }) {
   const link = `${window.location.origin}/join/${code}`;
 
   const copy = async () => {
-    await navigator.clipboard.writeText(link);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error('Could not copy. Select the code and share it by hand');
+    }
   };
 
   return (
