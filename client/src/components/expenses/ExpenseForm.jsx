@@ -18,6 +18,7 @@ export function ExpenseForm({ expense, members, defaultPayer, currency, onSubmit
       category: f.category,
       paidBy: f.paidBy,
       date: f.date,
+      version: expense?.version,
     });
   };
 
