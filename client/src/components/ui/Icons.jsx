@@ -63,3 +63,23 @@ export const MapIcon = icon(
     <path d="M7.5 4v10.5M12.5 5.5V16" />
   </>,
 );
+export const ShareIcon = icon(
+  <>
+    <circle cx="5.5" cy="10" r="1.8" />
+    <circle cx="14.5" cy="5" r="1.8" />
+    <circle cx="14.5" cy="15" r="1.8" />
+    <path d="M7.1 9.1l5.8-3.2M7.1 10.9l5.8 3.2" />
+  </>,
+);
+export const CalendarIcon = icon(
+  <>
+    <rect x="3.5" y="5" width="13" height="11.5" rx="1.8" />
+    <path d="M3.5 8.5h13M7 3.5v3M13 3.5v3" />
+  </>,
+);
+export const PrinterIcon = icon(
+  <>
+    <path d="M6 7.5V3.5h8v4M6 14H4.5v-5.5h11V14H14" />
+    <rect x="6" y="11.5" width="8" height="5" rx="0.8" />
+  </>,
+);

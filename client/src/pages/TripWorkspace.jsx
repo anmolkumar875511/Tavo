@@ -8,10 +8,12 @@ import { SettlePanel } from '../components/settle/SettlePanel.jsx';
 import { InviteCard } from '../components/trips/InviteCard.jsx';
 import { MemberList } from '../components/trips/MemberList.jsx';
 import { PresenceBar } from '../components/trips/PresenceBar.jsx';
+import { SharePanel } from '../components/share/SharePanel.jsx';
 import { TripForm } from '../components/trips/TripForm.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { Card } from '../components/ui/Card.jsx';
+import { ShareIcon } from '../components/ui/Icons.jsx';
 import { ErrorState } from '../components/ui/ErrorState.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
 import { Segmented } from '../components/ui/Segmented.jsx';
@@ -152,16 +154,21 @@ export default function TripWorkspace() {
           <PresenceBar users={presence.users} connected={presence.connected} myId={myId} />
           <LastEdited lastEdit={trip.lastEdit} />
         </div>
-        {isOwner && (
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setModal('edit')}>
-              Edit trip
-            </Button>
-            <Button variant="ghost" onClick={() => setModal('delete')}>
-              Delete
-            </Button>
-          </div>
-        )}
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setModal('share')}>
+            <ShareIcon /> Share
+          </Button>
+          {isOwner && (
+            <>
+              <Button variant="outline" onClick={() => setModal('edit')}>
+                Edit trip
+              </Button>
+              <Button variant="ghost" onClick={() => setModal('delete')}>
+                Delete
+              </Button>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="mt-5 sm:mt-6">
@@ -190,6 +197,10 @@ export default function TripWorkspace() {
           submitLabel="Save changes"
           onCancel={close}
         />
+      </Modal>
+
+      <Modal open={modal === 'share'} onClose={close} title="Share & export">
+        <SharePanel trip={trip} />
       </Modal>
 
       <DeleteTripModal

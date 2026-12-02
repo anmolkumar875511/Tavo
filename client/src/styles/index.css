@@ -36,3 +36,13 @@
     @apply m-3;
   }
 }
+
+/* Print and "Save as PDF": plain white paper, sensible margins, keep each day on one page */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html {
+    background: #fff;
+  }
+}
