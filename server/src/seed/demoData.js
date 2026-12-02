@@ -80,6 +80,36 @@ const SPENDING = [
   [6, 'food', 'Jodhpur street food', 2800, 'aarav', null],
 ];
 
+// [stop, day, start, end, category, title, cost, proposedBy, yes votes, no votes]
+// Open proposals for the demo. Meera's is one vote short of a majority, so Kabir's vote
+// (or Aarav's approval) shows the whole flow. Isha is a viewer, so she never votes
+const PROPOSALS = [
+  [
+    'jaipur',
+    3,
+    '19:30',
+    '21:00',
+    'food',
+    'Rooftop dinner at Peacock Rooftop',
+    1800,
+    'meera',
+    ['meera'],
+    [],
+  ],
+  [
+    'jodhpur',
+    6,
+    '14:30',
+    '16:30',
+    'leisure',
+    'Zipline at Mehrangarh Fort',
+    2500,
+    'kabir',
+    ['kabir', 'aarav'],
+    ['meera'],
+  ],
+];
+
 const isoDay = (start, offset) =>
   new Date(+start + offset * DAY_MS).toISOString().slice(0, 10);
 
@@ -120,6 +150,24 @@ export const buildDemoTrip = ({ ids, today = new Date() }) => {
       end: at(offset, to),
       order: index,
     })),
+    // Kept apart from `activities`, so the conflict, route and budget demo is unchanged
+    proposals: PROPOSALS.map(
+      ([stop, offset, from, to, category, title, cost, proposer, yes, no], index) => ({
+        stop,
+        title,
+        category,
+        cost,
+        start: at(offset, from),
+        end: at(offset, to),
+        order: 100 + index,
+        status: 'proposed',
+        proposedBy: ids[proposer],
+        votes: [
+          ...yes.map((key) => ({ userId: ids[key], value: 1 })),
+          ...no.map((key) => ({ userId: ids[key], value: -1 })),
+        ],
+      }),
+    ),
     expenses: SPENDING.map(([offset, category, title, amount, payer, custom]) => {
       const people = custom ? Object.keys(custom) : ALL;
       return {

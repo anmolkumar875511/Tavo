@@ -75,3 +75,21 @@ test('every split adds up to its expense, and some people still owe money', () =
   });
   assert.ok(suggestPayments(balances).length > 0);
 });
+
+test('the demo has open proposals that voting can act on, and none of them clash with the plan', () => {
+  assert.ok(demo.proposals.length >= 2);
+  const voters = new Set(
+    DEMO_USERS.filter((u) => u.role !== 'viewer').map((u) => ids[u.key]),
+  );
+  const { startDate, endDate } = demo.trip;
+
+  for (const p of demo.proposals) {
+    assert.equal(p.status, 'proposed', p.title);
+    assert.ok(isWithinRange(p.start, startDate, endDate), p.title);
+    assert.ok(voters.has(p.proposedBy), `${p.title} is proposed by someone who can vote`);
+    for (const vote of p.votes)
+      assert.ok(voters.has(vote.userId), `${p.title}: a viewer voted`);
+  }
+  // Proposals live apart from the plan, so the demo conflict count is unchanged
+  assert.equal(detectConflicts(withIds()).length, 1);
+});

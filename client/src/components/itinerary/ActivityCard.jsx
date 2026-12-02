@@ -4,16 +4,35 @@ import { IconButton } from '../ui/IconButton.jsx';
 import { CATEGORY_LABELS } from '../../utils/constants.js';
 import { formatCurrency } from '../../utils/format.js';
 import { formatActivityTime } from '../../utils/itinerary.js';
+import { isProposal } from '../../utils/votes.js';
 import { SortableRow } from './Sortable.jsx';
+import { VoteBar } from './VoteBar.jsx';
 
-export function ActivityCard({ activity, currency, canEdit, conflicts = [], onEdit, onDelete }) {
+export function ActivityCard({
+  activity,
+  currency,
+  canEdit,
+  voting,
+  conflicts = [],
+  onEdit,
+  onDelete,
+}) {
+  const proposal = isProposal(activity);
   const hasError = conflicts.some((c) => c.severity === 'error');
   return (
     <SortableRow
       id={activity.id}
       disabled={!canEdit}
-      className={`rounded-control border bg-surface ${
-        hasError ? 'border-danger/50' : conflicts.length ? 'border-warn/50' : 'border-line'
+      className={`rounded-control border ${
+        proposal
+          ? 'border-dashed border-accent/50 bg-accent-soft/30'
+          : `bg-surface ${
+              hasError
+                ? 'border-danger/50'
+                : conflicts.length
+                  ? 'border-warn/50'
+                  : 'border-line'
+            }`
       }`}
     >
       {({ handleProps }) => (
@@ -32,6 +51,7 @@ export function ActivityCard({ activity, currency, canEdit, conflicts = [], onEd
             <div className="flex flex-wrap items-center gap-2">
               <p className="truncate text-sm font-medium">{activity.title}</p>
               <Badge tone="accent">{CATEGORY_LABELS[activity.category]}</Badge>
+              {proposal && <Badge>Proposal</Badge>}
             </div>
             <p className="mt-0.5 text-xs text-muted">
               {formatActivityTime(activity)}
@@ -39,6 +59,9 @@ export function ActivityCard({ activity, currency, canEdit, conflicts = [], onEd
             </p>
             {activity.notes && (
               <p className="mt-1 line-clamp-2 text-xs text-muted">{activity.notes}</p>
+            )}
+            {proposal && activity.tally && (
+              <VoteBar activity={activity} voting={voting} />
             )}
             {conflicts.map((conflict) => (
               <p
@@ -54,7 +77,10 @@ export function ActivityCard({ activity, currency, canEdit, conflicts = [], onEd
               <IconButton label="Edit activity" onClick={onEdit}>
                 <PencilIcon />
               </IconButton>
-              <IconButton label="Remove activity" onClick={onDelete}>
+              <IconButton
+                label={proposal ? 'Reject proposal' : 'Remove activity'}
+                onClick={onDelete}
+              >
                 <TrashIcon />
               </IconButton>
             </div>

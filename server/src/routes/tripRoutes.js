@@ -22,7 +22,12 @@ router.post('/', validate(createTripSchema), tripController.create);
 router.post('/join', validate(joinTripSchema), tripController.join);
 
 router.get('/:id', requireRole(ROLES.VIEWER), tripController.getOne);
-router.patch('/:id', requireRole(ROLES.OWNER), validate(updateTripSchema), tripController.update);
+router.patch(
+  '/:id',
+  requireRole(ROLES.OWNER),
+  validate(updateTripSchema),
+  tripController.update,
+);
 router.delete('/:id', requireRole(ROLES.OWNER), tripController.remove);
 
 router.use('/:id', itineraryRoutes);

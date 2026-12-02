@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   addActivityRequest,
   addDestinationRequest,
+  approveActivityRequest,
   deleteActivityRequest,
   deleteDestinationRequest,
   fetchItinerary,
@@ -9,11 +10,15 @@ import {
   reorderDestinationsRequest,
   updateActivityRequest,
   updateDestinationRequest,
+  voteActivityRequest,
 } from '../api/itinerary.api.js';
 import { tripKeys } from './useTrip.js';
 
 export const useItinerary = (tripId) =>
-  useQuery({ queryKey: tripKeys.itinerary(tripId), queryFn: () => fetchItinerary(tripId) });
+  useQuery({
+    queryKey: tripKeys.itinerary(tripId),
+    queryFn: () => fetchItinerary(tripId),
+  });
 
 const useItineraryMutation = (tripId, mutationFn, options = {}) => {
   const queryClient = useQueryClient();
@@ -36,8 +41,32 @@ export const useDeleteDestination = (tripId) =>
 
 export const useAddActivity = (tripId) =>
   useItineraryMutation(tripId, (payload) => addActivityRequest(tripId, payload));
-export const useUpdateActivity = (tripId) => useItineraryMutation(tripId, updateActivityRequest);
-export const useDeleteActivity = (tripId) => useItineraryMutation(tripId, deleteActivityRequest);
+export const useUpdateActivity = (tripId) =>
+  useItineraryMutation(tripId, updateActivityRequest);
+export const useDeleteActivity = (tripId) =>
+  useItineraryMutation(tripId, deleteActivityRequest);
+
+// A vote or approval returns the updated activity. Dropping it into the cache shows the result
+// at once, and the refetch after settling confirms it
+const useActivityResult = (tripId, mutationFn) => {
+  const queryClient = useQueryClient();
+  return useItineraryMutation(tripId, mutationFn, {
+    meta: { toast: true }, // buttons, not a form, so errors appear as a toast
+    onSuccess: (activity) =>
+      queryClient.setQueryData(
+        tripKeys.itinerary(tripId),
+        (old) =>
+          old && {
+            ...old,
+            activities: old.activities.map((a) => (a.id === activity.id ? activity : a)),
+          },
+      ),
+  });
+};
+
+export const useVoteActivity = (tripId) => useActivityResult(tripId, voteActivityRequest);
+export const useApproveActivity = (tripId) =>
+  useActivityResult(tripId, approveActivityRequest);
 
 // Reorders update the cache first so the drop feels instant, and roll back on failure
 const useOptimisticReorder = (tripId, request, apply) => {

@@ -3,10 +3,13 @@ import { activityView, destinationView } from '../views/itineraryView.js';
 import { getItinerary } from './itineraryService.js';
 
 export const getConflicts = async (tripId) => {
-  const { destinations, activities } = await getItinerary(tripId);
+  // Proposals are not part of the plan yet, so they cannot clash with it
+  const { destinations, activities } = await getItinerary(tripId, {
+    confirmedOnly: true,
+  });
   const conflicts = detectConflicts({
     destinations: destinations.map(destinationView),
-    activities: activities.map(activityView),
+    activities: activities.map((a) => activityView(a)),
   });
   return {
     conflicts,
