@@ -7,6 +7,7 @@ import { LastEdited } from '../components/trips/LastEdited.jsx';
 import { SettlePanel } from '../components/settle/SettlePanel.jsx';
 import { InviteCard } from '../components/trips/InviteCard.jsx';
 import { MemberList } from '../components/trips/MemberList.jsx';
+import { isProposal } from '../utils/votes.js';
 import { PresenceBar } from '../components/trips/PresenceBar.jsx';
 import { SharePanel } from '../components/share/SharePanel.jsx';
 import { TripForm } from '../components/trips/TripForm.jsx';
@@ -63,8 +64,21 @@ function PlanTab({ trip, canEdit }) {
   const wide = useMediaQuery('(min-width: 1024px)');
   const [view, setView] = useState('list');
 
-  if (isLoading) return <div className="mt-6"><SkeletonList rows={3} /></div>;
-  if (error) return <ErrorState className="mt-6" error={error} onRetry={refetch} title="We couldn’t load the plan" />;
+  if (isLoading)
+    return (
+      <div className="mt-6">
+        <SkeletonList rows={3} />
+      </div>
+    );
+  if (error)
+    return (
+      <ErrorState
+        className="mt-6"
+        error={error}
+        onRetry={refetch}
+        title="We couldn’t load the plan"
+      />
+    );
 
   const destinations = [...data.destinations].sort((a, b) => a.order - b.order);
   // On phones the list and the map take turns. The map mounts only while visible, so it always gets a real size
@@ -92,7 +106,7 @@ function PlanTab({ trip, canEdit }) {
             <Suspense fallback={<Skeleton className="h-full rounded-none" />}>
               <TripMap
                 destinations={destinations}
-                activities={data.activities}
+                activities={data.activities.filter((a) => !isProposal(a))}
                 selectedId={selectedId}
                 onSelect={select}
               />
@@ -142,16 +156,23 @@ export default function TripWorkspace() {
       <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="min-w-0 break-words text-xl font-semibold tracking-tight sm:text-2xl">{trip.title}</h1>
+            <h1 className="min-w-0 break-words text-xl font-semibold tracking-tight sm:text-2xl">
+              {trip.title}
+            </h1>
             <Badge tone={ROLE_TONES[trip.myRole]}>{ROLE_LABELS[trip.myRole]}</Badge>
           </div>
           <p className="mt-1 text-sm text-muted">
-            {formatDateRange(trip.startDate, trip.endDate)} · {days} {days === 1 ? 'day' : 'days'}
+            {formatDateRange(trip.startDate, trip.endDate)} · {days}{' '}
+            {days === 1 ? 'day' : 'days'}
             {trip.budget > 0 && ` · ${formatCurrency(trip.budget, trip.currency)} budget`}
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:items-end">
-          <PresenceBar users={presence.users} connected={presence.connected} myId={myId} />
+          <PresenceBar
+            users={presence.users}
+            connected={presence.connected}
+            myId={myId}
+          />
           <LastEdited lastEdit={trip.lastEdit} />
         </div>
         <div className="flex gap-2">
@@ -191,7 +212,9 @@ export default function TripWorkspace() {
       <Modal open={modal === 'edit'} onClose={close} title="Edit trip">
         <TripForm
           trip={trip}
-          onSubmit={(changes) => update.mutate({ id: trip.id, ...changes }, { onSuccess: close })}
+          onSubmit={(changes) =>
+            update.mutate({ id: trip.id, ...changes }, { onSuccess: close })
+          }
           loading={update.isPending}
           error={update.error}
           submitLabel="Save changes"
