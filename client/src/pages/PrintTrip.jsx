@@ -7,6 +7,7 @@ import { SkeletonList } from '../components/ui/Skeleton.jsx';
 import { useItinerary } from '../hooks/useItinerary.js';
 import { useTrip } from '../hooks/useTrip.js';
 import { formatCurrency, formatDateRange, tripDays } from '../utils/format.js';
+import { isProposal } from '../utils/votes.js';
 
 // A clean page for printing or "Save as PDF". For trip members, so costs and notes are shown
 export default function PrintTrip() {
@@ -49,7 +50,7 @@ export default function PrintTrip() {
             destinations={[...itinerary.data.destinations].sort(
               (a, b) => a.order - b.order,
             )}
-            activities={itinerary.data.activities}
+            activities={itinerary.data.activities.filter((a) => !isProposal(a))}
             currency={trip.data.currency}
             showDetails
           />
