@@ -24,10 +24,12 @@ export const startApi = async () => {
       body: raw ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
     const text = await res.text();
+    // JSON bodies are parsed. Anything else (for example a calendar file) comes back as text
+    const isJson = res.headers.get('content-type')?.includes('json');
     return {
       status: res.status,
       headers: res.headers,
-      body: text ? JSON.parse(text) : null,
+      body: text && isJson ? JSON.parse(text) : text || null,
     };
   };
 
