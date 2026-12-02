@@ -2,17 +2,21 @@ import { useState } from 'react';
 import {
   useAddActivity,
   useAddDestination,
+  useApproveActivity,
   useDeleteActivity,
   useDeleteDestination,
   useReorderActivities,
   useReorderDestinations,
   useUpdateActivity,
   useUpdateDestination,
+  useVoteActivity,
 } from '../../hooks/useItinerary.js';
 import { useConflicts } from '../../hooks/useInsights.js';
+import { useAuthStore } from '../../store/authStore.js';
 import { toast } from '../../store/toastStore.js';
 import { useUiStore } from '../../store/uiStore.js';
 import { buildDays, byOrder, dayKey } from '../../utils/itinerary.js';
+import { awaitingVoteCount, isProposal } from '../../utils/votes.js';
 import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
 import { ConfirmModal } from '../ui/ConfirmModal.jsx';
@@ -40,13 +44,38 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
   const updateActivity = useUpdateActivity(trip.id);
   const deleteActivity = useDeleteActivity(trip.id);
   const reorderActivities = useReorderActivities(trip.id);
+  const voteActivity = useVoteActivity(trip.id);
+  const approveActivity = useApproveActivity(trip.id);
+  const myId = useAuthStore((s) => s.user?.id);
 
   const conflicts = useConflicts(trip.id).data;
+  // Everything the vote buttons need, in one object, so it can travel down the list as a single prop
+  const voting = {
+    members: trip.members,
+    myId,
+    canVote: canEdit,
+    approving: approveActivity.isPending,
+    pendingId: voteActivity.isPending
+      ? voteActivity.variables.id
+      : approveActivity.isPending
+        ? approveActivity.variables
+        : null,
+    onVote: (id, value) => voteActivity.mutate({ id, value }),
+    onApprove: (id) =>
+      approveActivity.mutate(id, { onSuccess: () => toast.success('Added to the plan') }),
+  };
+  const awaiting = canEdit ? awaitingVoteCount(activities, myId) : 0;
   const sorted = [...destinations].sort(byOrder);
   const close = () => {
     setModal(null);
-    [addDestination, updateDestination, deleteDestination, addActivity, updateActivity, deleteActivity]
-      .forEach((m) => m.reset());
+    [
+      addDestination,
+      updateDestination,
+      deleteDestination,
+      addActivity,
+      updateActivity,
+      deleteActivity,
+    ].forEach((m) => m.reset());
   };
 
   const pickPlace = (place) =>
@@ -64,7 +93,10 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
     if (modal.activity) {
       updateActivity.mutate({ id: modal.activity.id, ...payload }, { onSuccess: close });
     } else {
-      addActivity.mutate({ ...payload, destinationId: modal.destination.id }, { onSuccess: close });
+      addActivity.mutate(
+        { ...payload, destinationId: modal.destination.id },
+        { onSuccess: close },
+      );
     }
   };
 
@@ -84,15 +116,24 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
           {conflicts && conflicts.errorCount + conflicts.warningCount > 0 && (
             <Badge tone={conflicts.errorCount ? 'danger' : 'warn'}>
               {conflicts.errorCount + conflicts.warningCount}{' '}
-              {conflicts.errorCount + conflicts.warningCount === 1 ? 'conflict' : 'conflicts'}
+              {conflicts.errorCount + conflicts.warningCount === 1
+                ? 'conflict'
+                : 'conflicts'}
             </Badge>
           )}
-          {conflicts?.conflicts.length === 0 && activities.length > 0 && <Badge tone="ok">No conflicts</Badge>}
+          {conflicts?.conflicts.length === 0 && activities.length > 0 && (
+            <Badge tone="ok">No conflicts</Badge>
+          )}
+          {awaiting > 0 && <Badge tone="accent">{awaiting} to vote on</Badge>}
         </div>
         {canEdit && (
           <div className="flex gap-2">
             {sorted.length >= 3 && (
-              <Button size="sm" variant="outline" onClick={() => setModal({ type: 'optimize' })}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setModal({ type: 'optimize' })}
+              >
                 Optimize route
               </Button>
             )}
@@ -136,13 +177,20 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
                 selected={selectedId === destination.id}
                 canEdit={canEdit}
                 conflicts={conflicts}
-                onSelect={() => select(selectedId === destination.id ? null : destination.id)}
+                voting={voting}
+                onSelect={() =>
+                  select(selectedId === destination.id ? null : destination.id)
+                }
                 onEditDates={() => setModal({ type: 'destination', destination })}
                 onDelete={() => setModal({ type: 'deleteDestination', destination })}
                 onAddActivity={(day) => setModal({ type: 'activity', destination, day })}
                 onSuggest={(day) => setModal({ type: 'suggest', destination, day })}
-                onEditActivity={(activity) => setModal({ type: 'activity', destination, activity })}
-                onDeleteActivity={(activity) => setModal({ type: 'deleteActivity', activity })}
+                onEditActivity={(activity) =>
+                  setModal({ type: 'activity', destination, activity })
+                }
+                onDeleteActivity={(activity) =>
+                  setModal({ type: 'deleteActivity', activity })
+                }
                 onReorderActivities={(ids) => reorderActivities.mutate(ids)}
               />
             ))}
@@ -156,7 +204,9 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
         tripId={trip.id}
         destinations={sorted}
         onApply={(ids) => {
-          reorderDestinations.mutate(ids, { onSuccess: () => toast.success('Route updated') });
+          reorderDestinations.mutate(ids, {
+            onSuccess: () => toast.success('Route updated'),
+          });
           close();
         }}
       />
@@ -167,7 +217,11 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
         trip={trip}
         destination={modal?.destination}
         day={modal?.day}
-        dayActivities={modal?.type === 'suggest' ? activities.filter((a) => dayKey(a.start) === modal.day) : []}
+        dayActivities={
+          modal?.type === 'suggest'
+            ? activities.filter((a) => !isProposal(a) && dayKey(a.start) === modal.day)
+            : []
+        }
       />
 
       <Modal open={modal?.type === 'place'} onClose={close} title="Add a destination">
@@ -180,13 +234,20 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
         )}
       </Modal>
 
-      <Modal open={modal?.type === 'destination'} onClose={close} title="Edit destination">
+      <Modal
+        open={modal?.type === 'destination'}
+        onClose={close}
+        title="Edit destination"
+      >
         {modal?.type === 'destination' && (
           <DestinationForm
             destination={modal.destination}
             trip={trip}
             onSubmit={(changes) =>
-              updateDestination.mutate({ id: modal.destination.id, ...changes }, { onSuccess: close })
+              updateDestination.mutate(
+                { id: modal.destination.id, ...changes },
+                { onSuccess: close },
+              )
             }
             loading={updateDestination.isPending}
             error={updateDestination.error}
@@ -226,9 +287,17 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
 
       <ConfirmModal
         open={modal?.type === 'deleteActivity'}
-        title="Remove this activity?"
-        message={`“${modal?.activity?.title}” will be removed from the plan.`}
-        confirmLabel="Remove"
+        title={
+          isProposal(modal?.activity ?? {})
+            ? 'Reject this proposal?'
+            : 'Remove this activity?'
+        }
+        message={
+          isProposal(modal?.activity ?? {})
+            ? `“${modal?.activity?.title}” will be rejected and removed for everyone.`
+            : `“${modal?.activity?.title}” will be removed from the plan.`
+        }
+        confirmLabel={isProposal(modal?.activity ?? {}) ? 'Reject' : 'Remove'}
         onClose={close}
         onConfirm={() => deleteActivity.mutate(modal.activity.id, { onSuccess: close })}
         loading={deleteActivity.isPending}
