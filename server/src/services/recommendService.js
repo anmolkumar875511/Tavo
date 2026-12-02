@@ -1,3 +1,4 @@
+import { ACTIVITY_STATUS } from '../config/constants.js';
 import { MAX_DAY_HOURS, plannedHours } from '../utils/conflictRules.js';
 import { Activity } from '../models/Activity.js';
 import { Destination } from '../models/Destination.js';
@@ -25,7 +26,10 @@ const askLlm = async ({ destination, places, freeHours, remainingBudget, currenc
     json: true,
     maxTokens: 700,
     messages: [
-      { role: 'system', content: 'You are a travel planner. Reply with JSON only, no extra text.' },
+      {
+        role: 'system',
+        content: 'You are a travel planner. Reply with JSON only, no extra text.',
+      },
       {
         role: 'user',
         content: JSON.stringify({
@@ -35,7 +39,13 @@ const askLlm = async ({ destination, places, freeHours, remainingBudget, currenc
           places: places.map(({ name, kinds }) => ({ name, kinds })),
           outputShape: {
             recommendations: [
-              { name: 'string', why: 'string', durationHrs: 'number', estCost: 'number', bestTime: 'string' },
+              {
+                name: 'string',
+                why: 'string',
+                durationHrs: 'number',
+                estCost: 'number',
+                bestTime: 'string',
+              },
             ],
           },
         }),
@@ -45,15 +55,30 @@ const askLlm = async ({ destination, places, freeHours, remainingBudget, currenc
   return parseLlmJson(text);
 };
 
-const buildRecommendations = async ({ destination, freeHours, remainingBudget, currency }) => {
+const buildRecommendations = async ({
+  destination,
+  freeHours,
+  remainingBudget,
+  currency,
+}) => {
   const places = await fetchNearbyPlaces(destination);
   const constraints = { freeHours, remainingBudget };
 
-  const canUseLlm = places.length > 0 && isLlmConfigured() && (remainingBudget === null || remainingBudget > 0);
+  const canUseLlm =
+    places.length > 0 &&
+    isLlmConfigured() &&
+    (remainingBudget === null || remainingBudget > 0);
   if (canUseLlm) {
     try {
-      const parsed = await askLlm({ destination, places, freeHours, remainingBudget, currency });
-      const items = parsed && filterByConstraints(groundInPlaces(parsed, places), constraints);
+      const parsed = await askLlm({
+        destination,
+        places,
+        freeHours,
+        remainingBudget,
+        currency,
+      });
+      const items =
+        parsed && filterByConstraints(groundInPlaces(parsed, places), constraints);
       if (items?.length) return { items: items.slice(0, MAX_RESULTS), source: 'ai' };
     } catch (error) {
       logger.warn('LLM recommendations failed, using popular places', error.message);
@@ -73,22 +98,46 @@ export const recommendForDay = async ({ trip, destinationId, day }) => {
 
   const dayStart = startOfUtcDay(`${day}T00:00:00Z`);
   const [dayActivities, summary] = await Promise.all([
-    Activity.find({ tripId: trip._id, start: { $gte: dayStart, $lt: addDays(dayStart, 1) } }),
+    Activity.find({
+      tripId: trip._id,
+      start: { $gte: dayStart, $lt: addDays(dayStart, 1) },
+      status: { $ne: ACTIVITY_STATUS.PROPOSED },
+    }),
     getSummary(trip),
   ]);
 
-  const freeHours = Math.max(0, Math.round((MAX_DAY_HOURS - plannedHours(dayActivities)) * 10) / 10);
+  const freeHours = Math.max(
+    0,
+    Math.round((MAX_DAY_HOURS - plannedHours(dayActivities)) * 10) / 10,
+  );
   const remainingBudget = trip.budget > 0 ? Math.max(0, summary.remaining) : null;
-  const context = { freeHours, remainingBudget, currency: trip.currency, destination: destination.name };
+  const context = {
+    freeHours,
+    remainingBudget,
+    currency: trip.currency,
+    destination: destination.name,
+  };
 
-  if (!isPlacesConfigured()) return { ...context, items: [], source: 'unavailable', cached: false };
+  if (!isPlacesConfigured())
+    return { ...context, items: [], source: 'unavailable', cached: false };
 
-  const key = cacheKey({ lat: destination.lat, lng: destination.lng, freeHours, remainingBudget });
+  const key = cacheKey({
+    lat: destination.lat,
+    lng: destination.lng,
+    freeHours,
+    remainingBudget,
+  });
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return { ...context, ...hit.value, cached: true };
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS)
+    return { ...context, ...hit.value, cached: true };
 
   try {
-    const result = await buildRecommendations({ destination, freeHours, remainingBudget, currency: trip.currency });
+    const result = await buildRecommendations({
+      destination,
+      freeHours,
+      remainingBudget,
+      currency: trip.currency,
+    });
     remember(key, result);
     return { ...context, ...result, cached: false };
   } catch (error) {
