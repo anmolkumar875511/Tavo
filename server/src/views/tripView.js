@@ -20,6 +20,8 @@ export const tripView = (trip, viewerId) => {
     members: trip.members.filter((m) => m.userId).map(memberView),
     myRole,
     inviteCode: myRole === ROLES.VIEWER ? undefined : trip.inviteCode,
+    // Only the owner manages the public link
+    shareToken: myRole === ROLES.OWNER ? (trip.shareToken ?? null) : undefined,
     version: trip.version,
     lastEdit: trip.lastEditedBy?.name
       ? { by: trip.lastEditedBy.name, at: trip.lastEditedAt }
