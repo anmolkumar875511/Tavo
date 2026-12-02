@@ -12,6 +12,7 @@ export function DestinationItem({
   selected,
   canEdit,
   conflicts,
+  voting,
   onSelect,
   onEditDates,
   onDelete,
@@ -52,7 +53,9 @@ export function DestinationItem({
                 {index + 1}
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-sm font-medium">{destination.name}</span>
+                <span className="block truncate text-sm font-medium">
+                  {destination.name}
+                </span>
                 <span className="block text-xs text-muted">
                   {formatDateRange(destination.arrivalDate, destination.departureDate)}
                 </span>
@@ -85,6 +88,7 @@ export function DestinationItem({
                   currency={trip.currency}
                   canEdit={canEdit}
                   conflicts={conflicts}
+                  voting={voting}
                   onAdd={onAddActivity}
                   onSuggest={onSuggest}
                   onEdit={onEditActivity}

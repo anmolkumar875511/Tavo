@@ -10,6 +10,7 @@ export function DayColumn({
   currency,
   canEdit,
   conflicts,
+  voting,
   onAdd,
   onSuggest,
   onEdit,
@@ -54,6 +55,7 @@ export function DayColumn({
                 activity={activity}
                 currency={currency}
                 canEdit={canEdit}
+                voting={voting}
                 conflicts={conflicts?.byActivity[activity.id]}
                 onEdit={() => onEdit(activity)}
                 onDelete={() => onDelete(activity)}
