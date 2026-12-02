@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Button } from '../ui/Button.jsx';
 import { Input } from '../ui/Input.jsx';
 import { Select } from '../ui/Select.jsx';
@@ -6,9 +7,19 @@ import { ACTIVITY_CATEGORIES } from '../../utils/constants.js';
 import { getErrorMessage, getFieldErrors } from '../../utils/errors.js';
 import { toDateInput } from '../../utils/format.js';
 import { dayKey, timeInput, toUtcIso } from '../../utils/itinerary.js';
+import { isProposal } from '../../utils/votes.js';
 
-export function ActivityForm({ activity, day, trip, onSubmit, loading, error, onCancel }) {
+export function ActivityForm({
+  activity,
+  day,
+  trip,
+  onSubmit,
+  loading,
+  error,
+  onCancel,
+}) {
   const fields = getFieldErrors(error);
+  const [propose, setPropose] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -21,6 +32,8 @@ export function ActivityForm({ activity, day, trip, onSubmit, loading, error, on
       cost: Number(f.cost || 0),
       notes: f.notes ?? '',
       version: activity?.version,
+      // Only new activities choose. An existing one keeps its status
+      ...(!activity && { status: propose ? 'proposed' : 'confirmed' }),
     });
   };
 
@@ -87,6 +100,27 @@ export function ActivityForm({ activity, day, trip, onSubmit, loading, error, on
         defaultValue={activity?.notes}
         error={fields.notes}
       />
+      {!activity && (
+        <label className="flex cursor-pointer items-start gap-3 rounded-control border border-line p-3">
+          <input
+            type="checkbox"
+            checked={propose}
+            onChange={(e) => setPropose(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-accent"
+          />
+          <span className="text-sm">
+            <span className="block font-medium">Ask the group to vote first</span>
+            <span className="block text-muted">
+              It joins the plan once the group says yes.
+            </span>
+          </span>
+        </label>
+      )}
+      {activity && isProposal(activity) && (
+        <p className="text-xs text-muted">
+          Changing the title, time or cost clears everyone’s votes except the proposer’s.
+        </p>
+      )}
       {error && !Object.keys(fields).length && (
         <p role="alert" className="text-sm text-danger">
           {getErrorMessage(error)}
@@ -97,7 +131,7 @@ export function ActivityForm({ activity, day, trip, onSubmit, loading, error, on
           Cancel
         </Button>
         <Button type="submit" loading={loading}>
-          {activity ? 'Save changes' : 'Add activity'}
+          {activity ? 'Save changes' : propose ? 'Propose activity' : 'Add activity'}
         </Button>
       </div>
     </form>

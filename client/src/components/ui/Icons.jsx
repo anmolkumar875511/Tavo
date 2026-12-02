@@ -56,11 +56,25 @@ export const SuitcaseIcon = icon(
     <path d="M7.5 6.5V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.5" />
   </>,
 );
-export const ListIcon = icon(<path d="M7 5.5h9M7 10h9M7 14.5h9M4 5.5h.01M4 10h.01M4 14.5h.01" />);
+export const ListIcon = icon(
+  <path d="M7 5.5h9M7 10h9M7 14.5h9M4 5.5h.01M4 10h.01M4 14.5h.01" />,
+);
 export const MapIcon = icon(
   <>
     <path d="M3.5 5.5l4-1.5 5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5V5.5z" />
     <path d="M7.5 4v10.5M12.5 5.5V16" />
+  </>,
+);
+export const ThumbUpIcon = icon(
+  <>
+    <path d="M6.5 9.5v7H4.2a.7.7 0 0 1-.7-.7V10.2a.7.7 0 0 1 .7-.7h2.3Z" />
+    <path d="M6.5 9.5 9.2 4a1.6 1.6 0 0 1 2.9 1.2L11.6 8h3.7a1.3 1.3 0 0 1 1.3 1.6l-1.2 5.5a1.6 1.6 0 0 1-1.6 1.3H6.5" />
+  </>,
+);
+export const ThumbDownIcon = icon(
+  <>
+    <path d="M6.5 10.5v-7H4.2a.7.7 0 0 0-.7.7v5.6a.7.7 0 0 0 .7.7h2.3Z" />
+    <path d="M6.5 10.5 9.2 16a1.6 1.6 0 0 0 2.9-1.2L11.6 12h3.7a1.3 1.3 0 0 0 1.3-1.6l-1.2-5.5a1.6 1.6 0 0 0-1.6-1.3H6.5" />
   </>,
 );
 export const ShareIcon = icon(

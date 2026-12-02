@@ -27,6 +27,7 @@ export const getSharedTrip = async (token) => {
     'title startDate endDate',
   );
   if (!trip) throw new AppError(NOT_AVAILABLE, 404);
-  const itinerary = await getItinerary(trip._id);
+  // Open proposals are the group's business, not for people with the link
+  const itinerary = await getItinerary(trip._id, { confirmedOnly: true });
   return { trip, ...itinerary };
 };

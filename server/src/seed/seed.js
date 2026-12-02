@@ -78,7 +78,7 @@ const seed = async () => {
   );
 
   await Activity.insertMany(
-    data.activities.map(({ stop, ...a }) => ({
+    [...data.activities, ...data.proposals].map(({ stop, ...a }) => ({
       ...a,
       tripId: trip._id,
       destinationId: idOfStop[stop],

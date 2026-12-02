@@ -1,5 +1,13 @@
 import mongoose from 'mongoose';
-import { ACTIVITY_CATEGORIES } from '../config/constants.js';
+import { ACTIVITY_CATEGORIES, ACTIVITY_STATUS, VOTE } from '../config/constants.js';
+
+const voteSchema = new mongoose.Schema(
+  {
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    value: { type: Number, enum: Object.values(VOTE), required: true },
+  },
+  { _id: false },
+);
 
 const activitySchema = new mongoose.Schema(
   {
@@ -16,6 +24,14 @@ const activitySchema = new mongoose.Schema(
     cost: { type: Number, min: 0, default: 0 },
     notes: { type: String, trim: true, maxlength: 500, default: '' },
     order: { type: Number, default: 0 },
+    // Activities saved before voting existed have no status, and count as confirmed
+    status: {
+      type: String,
+      enum: Object.values(ACTIVITY_STATUS),
+      default: ACTIVITY_STATUS.CONFIRMED,
+    },
+    proposedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    votes: { type: [voteSchema], default: [] },
     version: { type: Number, default: 1 },
   },
   { timestamps: true },
