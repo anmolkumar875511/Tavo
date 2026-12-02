@@ -18,6 +18,8 @@ const tripSchema = new mongoose.Schema(
     currency: { type: String, enum: CURRENCIES, default: 'INR' },
     members: { type: [memberSchema], default: [] },
     inviteCode: { type: String, required: true, unique: true },
+    // Set while the public read-only link is on. Removed (not nulled) when it is turned off
+    shareToken: { type: String },
     version: { type: Number, default: 1 },
     lastEditedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     lastEditedAt: { type: Date, default: null },
@@ -26,5 +28,10 @@ const tripSchema = new mongoose.Schema(
 );
 
 tripSchema.index({ 'members.userId': 1 });
+// Partial, so the many trips without a share link do not collide on "no value"
+tripSchema.index(
+  { shareToken: 1 },
+  { unique: true, partialFilterExpression: { shareToken: { $type: 'string' } } },
+);
 
 export const Trip = mongoose.model('Trip', tripSchema);
