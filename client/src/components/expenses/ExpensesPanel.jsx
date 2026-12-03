@@ -56,7 +56,7 @@ export function ExpensesPanel({ trip, canEdit }) {
   }
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div>
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-semibold">Expenses</h2>
