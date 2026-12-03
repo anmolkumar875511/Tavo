@@ -26,6 +26,7 @@ const editor = requireRole(ROLES.EDITOR);
 
 router.post('/optimize', limiter, editor, validate(optimizeSchema), insightController.optimize);
 router.get('/conflicts', viewer, insightController.conflicts);
+router.get('/weather', viewer, insightController.weather);
 router.get(
   '/recommendations',
   limiter,
