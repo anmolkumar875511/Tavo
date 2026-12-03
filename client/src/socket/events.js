@@ -5,5 +5,7 @@ export const EVENTS = Object.freeze({
   EXPENSE: 'expense:updated',
   TRIP: 'trip:updated',
   MEMBER_JOINED: 'member:joined',
+  MEMBER_UPDATED: 'member:updated',
+  MEMBER_REMOVED: 'member:removed',
   PRESENCE: 'presence:update',
 });
