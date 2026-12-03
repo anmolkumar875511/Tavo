@@ -17,6 +17,7 @@ export const tripKeys = {
   expenses: (id) => ['trips', id, 'expenses'],
   summary: (id) => ['trips', id, 'summary'],
   conflicts: (id) => ['trips', id, 'conflicts'],
+  weather: (id) => ['trips', id, 'weather'],
   settlements: (id) => ['trips', id, 'settlements'],
   recommendations: (id, destinationId, day) => ['trips', id, 'recommendations', destinationId, day],
 };
