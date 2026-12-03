@@ -23,7 +23,7 @@ services:
       - key: AIPIPE_TOKEN
         sync: false
       - key: AIPIPE_BASE_URL
-        value: https://aipipe.org/openrouter/v1
+        value: https://aipipe.org/openai/v1
       - key: LLM_MODEL
         sync: false
       - key: OSRM_URL
