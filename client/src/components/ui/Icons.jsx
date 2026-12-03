@@ -65,6 +65,36 @@ export const MapIcon = icon(
     <path d="M7.5 4v10.5M12.5 5.5V16" />
   </>,
 );
+export const SparklesIcon = icon(
+  <>
+    <path d="M8.5 3.5 10 8l4.5 1.5L10 11l-1.5 4.5L7 11 2.5 9.5 7 8l1.5-4.5Z" />
+    <path d="M15 3v3M13.5 4.5h3M15.5 13v3M14 14.5h3" />
+  </>,
+);
+export const SunIcon = icon(
+  <>
+    <circle cx="10" cy="10" r="3.2" />
+    <path d="M10 2.8v1.6M10 15.6v1.6M2.8 10h1.6M15.6 10h1.6M4.9 4.9l1.1 1.1M14 14l1.1 1.1M15.1 4.9 14 6M6 14l-1.1 1.1" />
+  </>,
+);
+export const CloudIcon = icon(
+  <path d="M6 15.5a3.3 3.3 0 0 1-.4-6.6 4.4 4.4 0 0 1 8.5 1A2.8 2.8 0 0 1 14 15.5H6Z" />,
+);
+export const RainIcon = icon(
+  <>
+    <path d="M6 12.2a3.3 3.3 0 0 1-.4-6.6 4.4 4.4 0 0 1 8.5 1A2.8 2.8 0 0 1 14 12.2H6Z" />
+    <path d="M7 14.6l-.8 1.8M10.5 14.6l-.8 1.8M14 14.6l-.8 1.8" />
+  </>,
+);
+export const SnowIcon = icon(
+  <path d="M10 3v14M4 6.5l12 7M16 6.5l-12 7M8.2 4.2 10 5.8l1.8-1.6M8.2 15.8 10 14.2l1.8 1.6" />,
+);
+export const StormIcon = icon(
+  <>
+    <path d="M6 11.6a3.3 3.3 0 0 1-.4-6.6 4.4 4.4 0 0 1 8.5 1A2.8 2.8 0 0 1 14 11.6H6Z" />
+    <path d="m10.4 11.8-2 2.6h2.6l-1.6 2.8" />
+  </>,
+);
 export const ThumbUpIcon = icon(
   <>
     <path d="M6.5 9.5v7H4.2a.7.7 0 0 1-.7-.7V10.2a.7.7 0 0 1 .7-.7h2.3Z" />

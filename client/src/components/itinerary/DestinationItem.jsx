@@ -13,6 +13,7 @@ export function DestinationItem({
   canEdit,
   conflicts,
   voting,
+  weather,
   onSelect,
   onEditDates,
   onDelete,
@@ -89,6 +90,7 @@ export function DestinationItem({
                   canEdit={canEdit}
                   conflicts={conflicts}
                   voting={voting}
+                  weather={weather?.[day.date]}
                   onAdd={onAddActivity}
                   onSuggest={onSuggest}
                   onEdit={onEditActivity}

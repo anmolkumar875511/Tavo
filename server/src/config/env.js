@@ -28,5 +28,7 @@ export const env = Object.freeze({
   aipipeBaseUrl: process.env.AIPIPE_BASE_URL ?? 'https://aipipe.org/openrouter/v1',
   llmModel: process.env.LLM_MODEL ?? '',
   nominatimUrl: process.env.NOMINATIM_URL ?? 'https://nominatim.openstreetmap.org',
+  weatherEnabled: (process.env.WEATHER_ENABLED ?? 'true') !== 'false',
+  weatherUrl: process.env.WEATHER_URL ?? 'https://api.open-meteo.com',
   nominatimUserAgent: process.env.NOMINATIM_USER_AGENT ?? 'Tavo/0.1 (hackathon travel planner)',
 });
