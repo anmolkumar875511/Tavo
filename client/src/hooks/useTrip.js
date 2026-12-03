@@ -6,6 +6,8 @@ import {
   fetchTrip,
   fetchTrips,
   joinTripRequest,
+  removeMemberRequest,
+  updateMemberRoleRequest,
   updateTripRequest,
 } from '../api/trip.api.js';
 import { toast } from '../store/toastStore.js';
@@ -19,7 +21,13 @@ export const tripKeys = {
   conflicts: (id) => ['trips', id, 'conflicts'],
   weather: (id) => ['trips', id, 'weather'],
   settlements: (id) => ['trips', id, 'settlements'],
-  recommendations: (id, destinationId, day) => ['trips', id, 'recommendations', destinationId, day],
+  recommendations: (id, destinationId, day) => [
+    'trips',
+    id,
+    'recommendations',
+    destinationId,
+    day,
+  ],
 };
 
 export const useTrips = () => useQuery({ queryKey: tripKeys.all, queryFn: fetchTrips });
@@ -79,3 +87,23 @@ export const useJoinTrip = () => {
     },
   });
 };
+
+// Changing a role changes what the person may do, so the plan and the trip lists are refreshed too
+const useMemberMutation = (mutationFn, message) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: (trip) => {
+      queryClient.setQueryData(tripKeys.one(trip.id), trip);
+      queryClient.invalidateQueries({ queryKey: tripKeys.itinerary(trip.id) });
+      queryClient.invalidateQueries({ queryKey: tripKeys.all, exact: true });
+      toast.success(message);
+    },
+  });
+};
+
+export const useUpdateMemberRole = () =>
+  useMemberMutation(updateMemberRoleRequest, 'Role updated');
+
+export const useRemoveMember = () =>
+  useMemberMutation(removeMemberRequest, 'Member removed');

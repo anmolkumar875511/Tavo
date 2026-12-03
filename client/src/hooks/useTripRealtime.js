@@ -31,7 +31,7 @@ export const useTripRealtime = (tripId) => {
       );
 
     const announce = (event) => {
-      if (event.by.id !== myId) push(describeChange(event));
+      if (event.by.id !== myId) push(describeChange(event, myId));
     };
 
     const join = () =>
@@ -42,7 +42,8 @@ export const useTripRealtime = (tripId) => {
     const handlers = {
       connect: join,
       disconnect: () => setState((s) => ({ ...s, connected: false })),
-      [EVENTS.PRESENCE]: (e) => e.tripId === tripId && setState((s) => ({ ...s, users: e.users })),
+      [EVENTS.PRESENCE]: (e) =>
+        e.tripId === tripId && setState((s) => ({ ...s, users: e.users })),
       [EVENTS.ITINERARY]: (e) => {
         syncMeta(e);
         invalidate(tripKeys.itinerary(tripId), tripKeys.conflicts(tripId));
@@ -50,12 +51,33 @@ export const useTripRealtime = (tripId) => {
       },
       [EVENTS.EXPENSE]: (e) => {
         syncMeta(e);
-        invalidate(tripKeys.expenses(tripId), tripKeys.summary(tripId), tripKeys.settlements(tripId));
+        invalidate(
+          tripKeys.expenses(tripId),
+          tripKeys.summary(tripId),
+          tripKeys.settlements(tripId),
+        );
         announce(e);
       },
       [EVENTS.MEMBER_JOINED]: (e) => {
         syncMeta(e);
         invalidate(tripKeys.one(tripId), tripKeys.all, tripKeys.settlements(tripId));
+        announce(e);
+      },
+      [EVENTS.MEMBER_UPDATED]: (e) => {
+        syncMeta(e);
+        invalidate(tripKeys.one(tripId), tripKeys.itinerary(tripId), tripKeys.all);
+        announce(e);
+      },
+      [EVENTS.MEMBER_REMOVED]: (e) => {
+        if (e.target.id === myId) {
+          queryClient.removeQueries({ queryKey: tripKeys.one(tripId) });
+          invalidate(tripKeys.all);
+          push('You were removed from this trip');
+          navigate('/', { replace: true });
+          return;
+        }
+        syncMeta(e);
+        invalidate(tripKeys.one(tripId), tripKeys.itinerary(tripId), tripKeys.all);
         announce(e);
       },
       [EVENTS.TRIP]: (e) => {
