@@ -67,7 +67,7 @@ tavo/
 │   │   ├── utils/           Pure rules (no database, no network)
 │   │   └── seed/            Demo data
 │   └── tests/               Rules, services and HTTP tests (api/, services/, helpers/)
-├── docs/                    This report, API reference, deploy guide, demo script
+├── docs/                    Report, API reference, algorithms, testing, deploy guide, demo script
 ├── render.yaml              Render blueprint
 └── .github/workflows/ci.yml Lint, test, build on every push and pull request
 ```
