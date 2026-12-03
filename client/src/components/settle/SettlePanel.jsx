@@ -23,7 +23,7 @@ export function SettlePanel({ trip, canEdit }) {
 
   if (isLoading) {
     return (
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <SkeletonList rows={3} />
         <SkeletonCard className="h-48" />
       </div>
@@ -38,7 +38,7 @@ export function SettlePanel({ trip, canEdit }) {
   const nothingYet = data.allSettled && !hasHistory && balances.every((b) => b.amount === 0);
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="space-y-6">
         <section>
           <h2 className="font-semibold">Who pays whom</h2>

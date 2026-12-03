@@ -5,8 +5,7 @@ import { ItineraryPanel } from '../components/itinerary/ItineraryPanel.jsx';
 import { DeleteTripModal } from '../components/trips/DeleteTripModal.jsx';
 import { LastEdited } from '../components/trips/LastEdited.jsx';
 import { SettlePanel } from '../components/settle/SettlePanel.jsx';
-import { InviteCard } from '../components/trips/InviteCard.jsx';
-import { MemberList } from '../components/trips/MemberList.jsx';
+import { MembersPanel } from '../components/trips/MembersPanel.jsx';
 import { isProposal } from '../utils/votes.js';
 import { PresenceBar } from '../components/trips/PresenceBar.jsx';
 import { SharePanel } from '../components/share/SharePanel.jsx';
@@ -92,7 +91,7 @@ function PlanTab({ trip, canEdit }) {
           <Segmented label="Plan view" options={VIEWS} value={view} onChange={setView} />
         </div>
       )}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         {showList && (
           <ItineraryPanel
             trip={trip}
@@ -202,12 +201,7 @@ export default function TripWorkspace() {
 
       {tab === 'settle' && <SettlePanel trip={trip} canEdit={canEdit} />}
 
-      {tab === 'members' && (
-        <div className="mt-6 grid max-w-3xl gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
-          <MemberList members={trip.members} />
-          {trip.inviteCode && <InviteCard code={trip.inviteCode} />}
-        </div>
-      )}
+      {tab === 'members' && <MembersPanel trip={trip} />}
 
       <Modal open={modal === 'edit'} onClose={close} title="Edit trip">
         <TripForm

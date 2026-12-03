@@ -7,7 +7,8 @@ const actor = (user) => ({ id: user.id, name: user.name });
 
 // Bumps the trip revision, stamps "last edited by", then tells everyone in the trip room.
 // The change already succeeded, so a failure here is logged and never fails the request.
-export const recordChange = async ({ tripId, user, event, entity, action }) => {
+// `extra` adds event details, for example who a member change was about
+export const recordChange = async ({ tripId, user, event, entity, action, extra = {} }) => {
   try {
     const at = new Date();
     const trip = await Trip.findByIdAndUpdate(
@@ -23,6 +24,7 @@ export const recordChange = async ({ tripId, user, event, entity, action }) => {
       version: trip.version,
       by: actor(user),
       at,
+      ...extra,
     });
   } catch (error) {
     logger.error('Failed to record change', error);
