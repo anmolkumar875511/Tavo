@@ -12,7 +12,7 @@ import { useCreateTrip, useJoinTrip, useTrips } from '../hooks/useTrip.js';
 
 function TripSkeletons() {
   return (
-    <div role="status" aria-label="Loading trips" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div role="status" aria-label="Loading trips" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {[0, 1, 2].map((i) => (
         <SkeletonCard key={i} />
       ))}
@@ -64,7 +64,7 @@ export default function Dashboard() {
           </EmptyState>
         )}
         {trips?.length > 0 && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {trips.map((trip) => (
               <TripCard key={trip.id} trip={trip} />
             ))}
