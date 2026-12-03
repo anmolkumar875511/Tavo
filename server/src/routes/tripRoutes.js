@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as tripController from '../controllers/tripController.js';
 import itineraryRoutes from './itineraryRoutes.js';
+import tripDraftRoutes from './tripDraftRoutes.js';
 import tripInsightRoutes from './tripInsightRoutes.js';
 import tripShareRoutes from './tripShareRoutes.js';
 import tripExpenseRoutes from './tripExpenseRoutes.js';
@@ -33,6 +34,7 @@ router.delete('/:id', requireRole(ROLES.OWNER), tripController.remove);
 router.use('/:id', itineraryRoutes);
 router.use('/:id', tripExpenseRoutes);
 router.use('/:id', tripInsightRoutes);
+router.use('/:id', tripDraftRoutes);
 router.use('/:id', tripShareRoutes);
 
 export default router;
