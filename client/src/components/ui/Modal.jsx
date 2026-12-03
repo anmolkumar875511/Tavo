@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react';
 
 // A centered dialog on larger screens, a bottom sheet on phones
-export function Modal({ open, onClose, title, children }) {
+// size "lg" is for dialogs that hold a long list, such as a draft to review
+const SIZES = { md: 'sm:max-w-md', lg: 'sm:max-w-2xl' };
+
+export function Modal({ open, onClose, title, children, size = 'md' }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -16,7 +19,7 @@ export function Modal({ open, onClose, title, children }) {
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-0 mt-auto max-h-[92dvh] w-full max-w-full overflow-y-auto rounded-t-[20px] border border-line bg-surface p-0 shadow-soft backdrop:bg-ink/30 max-sm:animate-sheet-in sm:m-auto sm:max-w-md sm:rounded-card"
+      className={`m-0 mt-auto max-h-[92dvh] w-full max-w-full overflow-y-auto rounded-t-[20px] border border-line bg-surface p-0 shadow-soft backdrop:bg-ink/30 max-sm:animate-sheet-in sm:m-auto ${SIZES[size]} sm:rounded-card`}
     >
       <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
         <h2 className="text-lg font-semibold">{title}</h2>

@@ -12,6 +12,7 @@ import {
   useVoteActivity,
 } from '../../hooks/useItinerary.js';
 import { useConflicts } from '../../hooks/useInsights.js';
+import { useWeather } from '../../hooks/useWeather.js';
 import { useAuthStore } from '../../store/authStore.js';
 import { toast } from '../../store/toastStore.js';
 import { useUiStore } from '../../store/uiStore.js';
@@ -21,8 +22,9 @@ import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
 import { ConfirmModal } from '../ui/ConfirmModal.jsx';
 import { EmptyState } from '../ui/EmptyState.jsx';
-import { PinIcon, PlusIcon } from '../ui/Icons.jsx';
+import { PinIcon, PlusIcon, SparklesIcon } from '../ui/Icons.jsx';
 import { Modal } from '../ui/Modal.jsx';
+import { DraftModal } from '../draft/DraftModal.jsx';
 import { ActivityForm } from './ActivityForm.jsx';
 import { DestinationForm } from './DestinationForm.jsx';
 import { DestinationItem } from './DestinationItem.jsx';
@@ -66,6 +68,7 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
   };
   const awaiting = canEdit ? awaitingVoteCount(activities, myId) : 0;
   const sorted = [...destinations].sort(byOrder);
+  const weather = useWeather(trip.id, destinations).data;
   const close = () => {
     setModal(null);
     [
@@ -137,6 +140,13 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
                 Optimize route
               </Button>
             )}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setModal({ type: 'draft' })}
+            >
+              <SparklesIcon /> Plan it for me
+            </Button>
             <Button size="sm" onClick={() => setModal({ type: 'place' })}>
               <PlusIcon /> Add destination
             </Button>
@@ -151,9 +161,14 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
           title="Where are you headed?"
           action={
             canEdit && (
-              <Button onClick={() => setModal({ type: 'place' })}>
-                <PlusIcon /> Add destination
-              </Button>
+              <>
+                <Button onClick={() => setModal({ type: 'draft' })}>
+                  <SparklesIcon /> Plan it for me
+                </Button>
+                <Button variant="outline" onClick={() => setModal({ type: 'place' })}>
+                  <PlusIcon /> Add destination
+                </Button>
+              </>
             )
           }
         >
@@ -178,6 +193,7 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
                 canEdit={canEdit}
                 conflicts={conflicts}
                 voting={voting}
+                weather={weather?.byDestination[destination.id]}
                 onSelect={() =>
                   select(selectedId === destination.id ? null : destination.id)
                 }
@@ -196,6 +212,21 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
             ))}
           </ul>
         </SortableList>
+      )}
+
+      {weather?.enabled && sorted.length > 0 && (
+        <p className="mt-4 text-center text-xs text-muted">
+          Forecasts cover the next 16 days. Weather by{' '}
+          <a
+            href="https://open-meteo.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-ink"
+          >
+            Open-Meteo
+          </a>
+          .
+        </p>
       )}
 
       <OptimizeModal
@@ -273,6 +304,13 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
           />
         )}
       </Modal>
+
+      <DraftModal
+        open={modal?.type === 'draft'}
+        onClose={close}
+        trip={trip}
+        onApplied={(id) => id && select(id)}
+      />
 
       <ConfirmModal
         open={modal?.type === 'deleteDestination'}

@@ -2,6 +2,7 @@ import { Button } from '../ui/Button.jsx';
 import { PlusIcon } from '../ui/Icons.jsx';
 import { dayNumber, formatDay } from '../../utils/itinerary.js';
 import { ActivityCard } from './ActivityCard.jsx';
+import { WeatherChip } from './WeatherChip.jsx';
 import { SortableList } from './Sortable.jsx';
 
 export function DayColumn({
@@ -11,6 +12,7 @@ export function DayColumn({
   canEdit,
   conflicts,
   voting,
+  weather,
   onAdd,
   onSuggest,
   onEdit,
@@ -22,9 +24,12 @@ export function DayColumn({
   return (
     <section>
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
-          Day {dayNumber(day.date, tripStart)} · {formatDay(day.date)}
-        </h3>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
+            Day {dayNumber(day.date, tripStart)} · {formatDay(day.date)}
+          </h3>
+          {weather && <WeatherChip weather={weather} />}
+        </div>
         {canEdit && (
           <div className="flex">
             <Button variant="ghost" size="sm" onClick={() => onSuggest(day.date)}>
