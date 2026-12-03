@@ -130,7 +130,7 @@ export function ItineraryPanel({ trip, destinations, activities, canEdit }) {
           {awaiting > 0 && <Badge tone="accent">{awaiting} to vote on</Badge>}
         </div>
         {canEdit && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {sorted.length >= 3 && (
               <Button
                 size="sm"
