@@ -7,6 +7,8 @@ export const ROLES = Object.freeze({
 });
 
 export const ROLE_RANK = Object.freeze({ viewer: 1, editor: 2, owner: 3 });
+// The owner role is never handed out. A trip has one owner, its creator
+export const ASSIGNABLE_ROLES = Object.freeze([ROLES.EDITOR, ROLES.VIEWER]);
 export const CURRENCIES = Object.freeze([
   'INR',
   'USD',
