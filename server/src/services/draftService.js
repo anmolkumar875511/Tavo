@@ -44,6 +44,7 @@ const ask = async (deps, args) => {
 // because a stop without real coordinates cannot go on the map
 const locateStops = async (route, existing, deps) => {
   const found = [];
+  let failed = 0;
   for (const stop of route) {
     try {
       const [place] = await deps.geocode(stop.place);
@@ -58,8 +59,13 @@ const locateStops = async (route, existing, deps) => {
         lng: place.lng,
       });
     } catch (error) {
+      failed += 1;
       logger.warn(`Could not locate ${stop.place}`, error.message);
     }
+  }
+  // Every lookup failed: the place service is down or blocking us, not the request that is bad
+  if (found.length === 0 && failed === route.length) {
+    throw new AppError('Place search is unavailable right now. Try again shortly', 502);
   }
   return found;
 };
