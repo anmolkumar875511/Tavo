@@ -19,7 +19,7 @@ export default {
         warn: token('warn'),
         danger: token('danger'),
       },
-      fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+      fontFamily: { sans: ['IBM Plex Sans', 'system-ui', 'sans-serif'] },
       borderRadius: { card: '14px', control: '10px' },
       keyframes: {
         'toast-in': {

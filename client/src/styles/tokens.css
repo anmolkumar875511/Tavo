@@ -1,26 +1,21 @@
-/* Tavo — celestial / Indic-mythology visual system */
+/* Tavo — restrained, professional product palette */
 :root {
-  color-scheme: dark;
-  --canvas: 12 14 27;
-  --surface: 22 25 43;
-  --sunken: 16 19 34;
-  --ink: 245 237 218;
-  --muted: 166 164 174;
-  --line: 76 67 73;
-  --accent: 220 166 75;
-  --accent-strong: 245 198 111;
-  --accent-soft: 57 44 43;
-  --ok: 103 181 143;
-  --warn: 225 170 77;
-  --danger: 224 105 98;
-  --chart-1: 220 166 75;
-  --chart-2: 116 169 177;
-  --chart-3: 103 181 143;
-  --chart-4: 194 124 105;
-  --chart-5: 166 164 174;
-  --tavo-gold: #dca64b;
-  --tavo-gold-bright: #f5c66f;
-  --tavo-night: #0c0e1b;
-  --tavo-plum: #211a2b;
+  color-scheme: light;
+  --canvas: 246 247 249;
+  --surface: 255 255 255;
+  --sunken: 241 243 246;
+  --ink: 29 36 46;
+  --muted: 111 121 134;
+  --line: 224 228 233;
+  --accent: 55 104 160;
+  --accent-strong: 39 83 132;
+  --accent-soft: 232 240 248;
+  --ok: 39 130 91;
+  --warn: 174 116 37;
+  --danger: 190 66 66;
+  --chart-1: 55 104 160;
+  --chart-2: 69 145 130;
+  --chart-3: 190 137 67;
+  --chart-4: 132 112 166;
+  --chart-5: 125 137 151;
 }
-
